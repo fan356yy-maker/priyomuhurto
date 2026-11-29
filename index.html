@@ -1769,8 +1769,9 @@
           result = await supabaseClient.from('products').insert(payload).select('id').single();
         }
         if (result.error) throw result.error;
-        setAdminProductMessage(adminProductEditingId ? 'পণ্য Update হয়েছে।' : 'নতুন পণ্য যোগ হয়েছে।');
+        const successMessage = adminProductEditingId ? 'পণ্য Update হয়েছে।' : 'নতুন পণ্য যোগ হয়েছে।';
         resetAdminProductForm();
+        setAdminProductMessage(successMessage);
         await loadAdminProducts();
         await loadStoreProducts();
         renderAllGrids();
