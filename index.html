@@ -921,7 +921,7 @@
       <div class="flex items-center justify-between mb-4">
         <div>
           <h1 class="text-xl sm:text-2xl font-extrabold text-primary-600 font-bangla">চেকআউট (Checkout)</h1>
-          <p class="text-xs text-slate-500 font-bangla">আপনার ডেলিভারি তথ্য দিয়ে অর্ডার কনফার্ম করুন</p>
+          <p class="text-xs text-slate-500 font-bangla">অ্যাকাউন্ট ছাড়াই অর্ডার করতে পারবেন — শুধু নাম, ফোন ও ঠিকানা দিন।</p>
         </div>
         <button onclick="showStorefront()" class="px-3.5 py-2 rounded-xl bg-white border border-stone-200 text-xs font-bold text-primary-600 hover:bg-stone-50 transition">
           <i class="fa-solid fa-arrow-left mr-1"></i> আরও কেনাকাটা করুন
@@ -998,7 +998,7 @@
           </div>
 
           <button type="submit" class="w-full py-3.5 rounded-xl bg-primary-600 hover:bg-primary-700 text-gold-400 font-extrabold text-sm sm:text-base shadow-lg transition flex items-center justify-center gap-2 font-bangla">
-            <i class="fa-brands fa-whatsapp text-lg text-emerald-400"></i> অর্ডার কনফার্ম করুন
+            <i class="fa-brands fa-whatsapp text-lg text-emerald-400"></i> অর্ডার কনফার্ম করুন (অ্যাকাউন্ট লাগবে না)
           </button>
         </form>
 
@@ -1453,6 +1453,8 @@
     let wishlist = [];
     let savedOrders = [];
     let appliedDiscount = 0;
+    let instantCheckoutItems = null;
+    let instantCheckoutPreviousDiscount = null;
     let currentSlide = 0;
 
     try {
@@ -1619,21 +1621,21 @@
       const cartItem = cart.find(c => c.id === product.id);
       const isWished = wishlist.includes(product.id);
 
-      const actionHTML = cartItem
+      const cartActionHTML = cartItem
         ? `
-          <div class="w-full h-9 rounded-xl border border-primary-600 bg-stone-100 flex items-center justify-between px-2">
-            <button onclick="updateCardQty(${product.id}, -1)" class="w-7 h-7 rounded-lg bg-white text-primary-600 font-bold shadow-2xs flex items-center justify-center hover:bg-stone-200" aria-label="Decrease">
+          <div class="w-full h-9 rounded-xl border border-primary-600 bg-stone-100 flex items-center justify-between px-1">
+            <button onclick="updateCardQty(${product.id}, -1)" class="w-6 h-6 rounded-lg bg-white text-primary-600 font-bold shadow-2xs flex items-center justify-center hover:bg-stone-200" aria-label="Decrease">
               <i class="fa-solid fa-minus text-[10px]"></i>
             </button>
             <span class="text-xs font-extrabold text-primary-600">${cartItem.qty}</span>
-            <button onclick="updateCardQty(${product.id}, 1)" class="w-7 h-7 rounded-lg bg-primary-600 text-gold-400 font-bold shadow-2xs flex items-center justify-center hover:bg-primary-700" aria-label="Increase">
+            <button onclick="updateCardQty(${product.id}, 1)" class="w-6 h-6 rounded-lg bg-primary-600 text-gold-400 font-bold shadow-2xs flex items-center justify-center hover:bg-primary-700" aria-label="Increase">
               <i class="fa-solid fa-plus text-[10px]"></i>
             </button>
           </div>
         `
         : `
-          <button onclick="addToCart(${product.id}, 1)" class="w-full h-9 rounded-xl border border-stone-300 bg-white hover:bg-primary-600 text-primary-600 hover:text-white font-bold text-xs flex items-center justify-center gap-1.5 transition">
-            <i class="fa-solid fa-cart-shopping text-[11px]"></i> Add to Cart
+          <button onclick="addToCart(${product.id}, 1)" class="w-full h-9 rounded-xl border border-stone-300 bg-white hover:bg-primary-600 text-primary-600 hover:text-white font-bold text-[10px] sm:text-xs flex items-center justify-center gap-1 transition">
+            <i class="fa-solid fa-cart-shopping text-[10px]"></i> Add to Cart
           </button>
         `;
 
@@ -1660,7 +1662,12 @@
             </div>
           </div>
 
-          <div>${actionHTML}</div>
+          <div class="grid grid-cols-2 gap-1.5">
+            ${cartActionHTML}
+            <button onclick="orderNowDirect(${product.id})" class="w-full h-9 rounded-xl bg-primary-600 hover:bg-primary-700 text-gold-400 font-extrabold text-[10px] sm:text-xs flex items-center justify-center gap-1 transition shadow-sm">
+              <i class="fa-solid fa-bolt text-[10px]"></i> Buy Now
+            </button>
+          </div>
         </div>
       `;
     }
@@ -1937,7 +1944,17 @@
     }
 
     // ==================== 8. VIEW SWITCHING & PRODUCT DETAILS ====================
+    function clearInstantCheckout() {
+      if (!instantCheckoutItems) return;
+      instantCheckoutItems = null;
+      if (instantCheckoutPreviousDiscount !== null) {
+        appliedDiscount = instantCheckoutPreviousDiscount;
+        instantCheckoutPreviousDiscount = null;
+      }
+    }
+
     function showStorefront() {
+      clearInstantCheckout();
       document.getElementById('storefrontView').classList.remove('hidden');
       document.getElementById('productDetailView').classList.add('hidden');
       document.getElementById('checkoutView').classList.add('hidden');
@@ -2050,11 +2067,30 @@
     }
 
     function orderNowDirect(productId) {
-      const existing = cart.find(c => c.id === productId);
-      if (!existing) {
-        addToCart(productId, 1);
+      const product = PRODUCTS.find(p => Number(p.id) === Number(productId));
+      if (!product) {
+        showToast('পণ্যটি পাওয়া যায়নি। আবার চেষ্টা করুন।');
+        return;
       }
+      if (instantCheckoutItems) clearInstantCheckout();
+      instantCheckoutPreviousDiscount = appliedDiscount;
+      appliedDiscount = 0;
+      instantCheckoutItems = [{
+        id: product.id,
+        title: product.title,
+        price: product.price,
+        image: product.image,
+        qty: 1
+      }];
       proceedToCheckout();
+    }
+
+    function getCheckoutItems() {
+      return instantCheckoutItems || cart;
+    }
+
+    function getCheckoutSubtotal() {
+      return getCheckoutItems().reduce((sum, item) => sum + item.price * item.qty, 0);
     }
 
     function getCartSubtotal() {
@@ -2135,7 +2171,7 @@
 
     // ==================== 10. CHECKOUT & WHATSAPP ORDER ====================
     function proceedToCheckout() {
-      if (!cart.length) {
+      if (!getCheckoutItems().length) {
         showToast("প্রথমে কার্টে অন্তত একটি পণ্য যোগ করুন!");
         return;
       }
@@ -2168,13 +2204,14 @@
       const listEl = document.getElementById('checkoutItemsList');
       if (!listEl) return;
 
-      const subtotal = getCartSubtotal();
+      const checkoutItems = getCheckoutItems();
+      const subtotal = getCheckoutSubtotal();
       const shipping = getDeliveryCharge();
       const dist = document.getElementById('custDistrict')?.value || 'Jhenaidah';
       const discount = Math.min(appliedDiscount, subtotal);
       const grandTotal = Math.max(0, subtotal + shipping - discount);
 
-      listEl.innerHTML = cart.map(item => `
+      listEl.innerHTML = checkoutItems.map(item => `
         <div class="flex items-center justify-between gap-2 text-xs font-bangla border-b border-stone-100 pb-2">
           <div class="flex items-center gap-2 min-w-0">
             <img src="${item.image}" alt="${item.title}" class="w-10 h-10 rounded-lg object-cover flex-shrink-0" loading="lazy" />
@@ -2202,7 +2239,8 @@
 
     async function submitOrder(e) {
       e.preventDefault();
-      if (!cart.length) return;
+      const orderItems = getCheckoutItems();
+      if (!orderItems.length) return;
 
       const name = document.getElementById('custName').value.trim();
       const phone = document.getElementById('custPhone').value.trim();
@@ -2212,14 +2250,14 @@
       const note = document.getElementById('custNote').value.trim();
       const payment = document.querySelector('input[name="paymentMethod"]:checked')?.value || 'Cash on Delivery';
 
-      const subtotal = getCartSubtotal();
+      const subtotal = orderItems.reduce((sum, item) => sum + item.price * item.qty, 0);
       const shipping = getDeliveryCharge();
-      const discount = appliedDiscount;
+      const discount = Math.min(appliedDiscount, subtotal);
       const grandTotal = Math.max(0, subtotal + shipping - discount);
       const orderId = 'PM-' + Math.floor(100000 + Math.random() * 900000);
       const fullAddress = address + ', ' + thana + ', ' + district;
 
-      const waItemsText = cart.map((i, idx) => (idx + 1) + '. ' + i.title + ' (' + i.qty + 'x) - ৳' + (i.price * i.qty)).join('\n');
+      const waItemsText = orderItems.map((i, idx) => (idx + 1) + '. ' + i.title + ' (' + i.qty + 'x) - ৳' + (i.price * i.qty)).join('\n');
       const waMessage =
         '🛍️ *নতুন অর্ডার - প্রিয় মুহূর্ত (priyomuhurto.store)*\n' +
         '🆔 অর্ডার আইডি: ' + orderId + '\n' +
@@ -2235,20 +2273,15 @@
       try {
         const { data: { session: orderSession }, error: sessionError } = await supabaseClient.auth.getSession();
         if (sessionError) throw sessionError;
-        if (!orderSession?.user) {
-          showToast('অর্ডার নিশ্চিত করতে আগে Login বা Sign Up করুন।');
-          openAccountModal();
-          return;
-        }
         const { error } = await supabaseClient.from('orders').insert([{
-          user_id: orderSession.user.id,
+          user_id: orderSession?.user?.id || null,
           order_code: orderId,
           customer_name: name,
           phone: phone,
           delivery_address: fullAddress,
           payment_method: payment,
           customer_note: note,
-          items: cart.map(i => ({ id: i.id, title: i.title, price: i.price, quantity: i.qty })),
+          items: orderItems.map(i => ({ id: i.id, title: i.title, price: i.price, quantity: i.qty })),
           subtotal: subtotal,
           delivery_charge: shipping,
           discount: discount,
@@ -2264,13 +2297,17 @@
           fullAddress: fullAddress,
           payment: payment,
           note: note,
-          items: [...cart],
+          items: [...orderItems],
           total: grandTotal
         };
         savedOrders.unshift(newOrder);
         saveState();
-        cart = [];
-        appliedDiscount = 0;
+        if (instantCheckoutItems) {
+          clearInstantCheckout();
+        } else {
+          cart = [];
+          appliedDiscount = 0;
+        }
         saveState();
         updateAllBadges();
         renderAllGrids();
