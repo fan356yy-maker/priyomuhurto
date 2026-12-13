@@ -2612,15 +2612,34 @@
     }
 
     async function updateAdminOrderStatus(orderCode, status) {
-      if (!ADMIN_ORDER_STATUSES.includes(status)) return;
+      if (!ADMIN_ORDER_STATUSES.includes(status)) {
+        setAdminMessage('নির্বাচিত Order status সঠিক নয়।', true);
+        await loadAdminOrders();
+        return;
+      }
       try {
-        const { error } = await supabaseClient.from('orders').update({ status }).eq('order_code', orderCode);
+        const { data: { session }, error: sessionError } = await supabaseClient.auth.getSession();
+        if (sessionError) throw sessionError;
+        if (!session?.user || session.user.app_metadata?.role !== 'admin') {
+          await supabaseClient.auth.signOut();
+          showAdminLogin('নিরাপত্তার জন্য Admin session শেষ করা হয়েছে। আবার Admin হিসেবে Login করুন।');
+          return;
+        }
+
+        const { data, error } = await supabaseClient
+          .from('orders')
+          .update({ status })
+          .eq('order_code', orderCode)
+          .select('id')
+          .maybeSingle();
         if (error) throw error;
-        setAdminMessage('Order ' + orderCode + ' status updated to ' + status + '.');
+        if (!data) throw new Error('অর্ডারটি পাওয়া যায়নি অথবা পরিবর্তনের অনুমতি নেই।');
+
+        setAdminMessage('অর্ডার ' + orderCode + '-এর স্ট্যাটাস ' + status + ' করা হয়েছে।');
         await loadAdminOrders();
       } catch (error) {
         console.error('Order status update failed:', error);
-        setAdminMessage('Status update হয়নি: ' + error.message, true);
+        setAdminMessage('স্ট্যাটাস পরিবর্তন হয়নি: ' + (error.message || 'অজানা সমস্যা'), true);
         await loadAdminOrders();
       }
     }
