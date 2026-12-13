@@ -8,6 +8,7 @@ alter table public.orders
 create index if not exists orders_user_id_created_at_idx
   on public.orders (user_id, created_at desc);
 
+revoke insert on table public.orders from anon;
 grant insert, select on table public.orders to authenticated;
 
 -- Customers can insert an order only for their own account.
@@ -34,5 +35,5 @@ create policy "pm_customers_read_own_orders"
   to authenticated
   using (user_id = auth.uid());
 
--- The anonymous insert policy from admin-setup.sql is unchanged.
+-- Anonymous order inserts are disabled; signed-in checkout is required.
 -- Existing admin UPDATE policy from admin-setup.sql is unchanged.
