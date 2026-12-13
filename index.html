@@ -1386,7 +1386,7 @@
                 <input id="adminProductOldPrice" type="number" min="0" step="0.01" value="0" class="mt-1 w-full rounded-xl border border-stone-300 px-3 py-3 text-sm" />
               </label>
               <label class="text-xs font-bold text-stone-700 sm:col-span-2">Product Image (JPG, PNG, WEBP; max 5 MB)
-                <input id="adminProductImage" type="file" accept="image/jpeg,image/png,image/webp" class="mt-1 w-full rounded-xl border border-stone-300 px-3 py-2.5 text-sm" />
+                <input id="adminProductImage" type="file" accept="image/jpeg,image/png,image/webp,image/avif,.jfif,.avif" class="mt-1 w-full rounded-xl border border-stone-300 px-3 py-2.5 text-sm" />
                 <span id="adminProductImageHint" class="block mt-1 text-[11px] font-normal text-stone-500">নতুন ছবি Upload করুন। Edit করলে ছবি না দিলেও আগের ছবি থাকবে।</span>
               </label>
               <label class="text-xs font-bold text-stone-700 sm:col-span-2">Image URL (optional)
@@ -1791,11 +1791,16 @@
         }
         let imageUrl = document.getElementById('adminProductImageUrl').value.trim();
         if (imageFile) {
-          const allowed = ['image/jpeg','image/png','image/webp'];
-          if (!allowed.includes(imageFile.type) || imageFile.size > 5 * 1024 * 1024) throw new Error('JPG, PNG বা WEBP ছবি দিন (সর্বোচ্চ 5 MB)।');
+          const allowed = ['image/jpeg','image/png','image/webp','image/avif'];
+          const extension = (imageFile.name.split('.').pop() || '').toLowerCase();
+          const typeByExtension = { jpg: 'image/jpeg', jpeg: 'image/jpeg', jfif: 'image/jpeg', png: 'image/png', webp: 'image/webp', avif: 'image/avif' };
+          const uploadContentType = typeByExtension[extension] || imageFile.type;
+          if (!allowed.includes(uploadContentType) || imageFile.size > 5 * 1024 * 1024) {
+            throw new Error('JPG, JPEG, JFIF, PNG, WEBP বা AVIF ছবি দিন (সর্বোচ্চ 5 MB)।');
+          }
           const safeName = imageFile.name.replace(/[^a-zA-Z0-9._-]/g, '-').slice(-80);
           const path = Date.now() + '-' + Math.random().toString(36).slice(2,8) + '-' + safeName;
-          const { error: uploadError } = await supabaseClient.storage.from('product-images').upload(path, imageFile, { cacheControl: '3600', upsert: false, contentType: imageFile.type });
+          const { error: uploadError } = await supabaseClient.storage.from('product-images').upload(path, imageFile, { cacheControl: '3600', upsert: false, contentType: uploadContentType });
           if (uploadError) throw uploadError;
           const { data: publicData } = supabaseClient.storage.from('product-images').getPublicUrl(path);
           imageUrl = publicData.publicUrl;
