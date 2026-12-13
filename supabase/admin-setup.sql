@@ -11,6 +11,9 @@ alter table public.orders
   add constraint orders_status_allowed
   check (status in ('Pending', 'Confirmed', 'Processing', 'Shipped', 'Delivered', 'Cancelled'));
 
+alter table public.orders
+  add column if not exists user_id uuid references auth.users(id) on delete set null;
+
 alter table public.orders enable row level security;
 
 -- Checkout requires a signed-in customer. Do not permit anonymous order inserts.
