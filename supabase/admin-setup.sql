@@ -13,18 +13,23 @@ alter table public.orders
 
 alter table public.orders enable row level security;
 
--- Customers may submit orders, but cannot read or update them.
-grant insert on table public.orders to anon;
+-- Checkout requires a signed-in customer. Do not permit anonymous order inserts.
+revoke insert on table public.orders from anon;
+grant insert, select, update on table public.orders to authenticated;
+
 drop policy if exists "pm_customers_insert_orders" on public.orders;
-create policy "pm_customers_insert_orders"
+drop policy if exists "pm_authenticated_insert_own_orders" on public.orders;
+
+create policy "pm_authenticated_insert_own_orders"
   on public.orders for insert
-  to anon
-  with check (true);
+  to authenticated
+  with check (
+    user_id = auth.uid()
+    or (auth.jwt() -> 'app_metadata' ->> 'role') = 'admin'
+  );
 
 -- Only authenticated users with the server-managed app_metadata role=admin
--- may read or update orders. Do not use user-editable user_metadata for this.
-grant select, update on table public.orders to authenticated;
-
+-- may read or update all orders. Customers can read only their own orders.
 drop policy if exists "pm_admin_read_orders" on public.orders;
 create policy "pm_admin_read_orders"
   on public.orders for select
