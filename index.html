@@ -800,6 +800,15 @@
         </div>
       </section>
 
+      <!-- Empty catalogue message shown until the first real product is added -->
+      <section id="emptyCatalogState" class="max-w-3xl mx-auto px-4 py-12 text-center">
+        <div class="mx-auto mb-4 w-16 h-16 rounded-2xl bg-amber-50 border border-amber-100 flex items-center justify-center text-2xl text-[#a27b28]">
+          <i class="fa-solid fa-box-open"></i>
+        </div>
+        <h2 class="text-lg sm:text-xl font-extrabold text-primary-600 font-bangla">এখনো কোনো পণ্য যোগ করা হয়নি</h2>
+        <p class="mt-2 text-sm text-slate-500 font-bangla">নতুন পণ্য যোগ হলে সেগুলো এখানে দেখা যাবে।</p>
+      </section>
+
       <!-- FILTERED / SEARCH RESULTS SECTION (Hidden unless filtering) -->
       <section id="filteredSection" class="hidden max-w-7xl mx-auto px-3 sm:px-6 py-4">
         <div class="flex items-center justify-between mb-3">
@@ -817,8 +826,8 @@
         <section id="trending-section" class="max-w-7xl mx-auto px-3 sm:px-6 py-4">
           <div class="flex items-center justify-between mb-3">
             <div>
-              <h2 class="text-lg sm:text-xl font-extrabold text-primary-600 font-bangla">ট্রেন্ডিং কাস্টম গিফটস</h2>
-              <p class="text-xs text-slate-500 font-bangla">সবচেয়ে বেশি অর্ডার হওয়া ৪০০-৫০০ টাকার প্রিমিয়াম উপহার</p>
+              <h2 class="text-lg sm:text-xl font-extrabold text-primary-600 font-bangla">নতুন ও জনপ্রিয় পণ্য</h2>
+              <p class="text-xs text-slate-500 font-bangla">আমাদের স্টোরের বিভিন্ন ক্যাটাগরির নির্বাচিত পণ্য</p>
             </div>
             <button onclick="filterByCategory('Photo Frames')" class="text-xs font-bold text-primary-600 hover:text-roseaccent-600">
               See All <i class="fa-solid fa-chevron-right text-[10px]"></i>
@@ -831,7 +840,7 @@
         <section id="mirrors-section" class="max-w-7xl mx-auto px-3 sm:px-6 py-4">
           <div class="flex items-center justify-between mb-3">
             <div>
-              <h2 class="text-lg sm:text-xl font-extrabold text-primary-600 font-bangla">LED ম্যাজিক মিরর ও লাইট ফ্রেম</h2>
+              <h2 class="text-lg sm:text-xl font-extrabold text-primary-600 font-bangla">ফটো ফ্রেম ও ম্যাজিক মিরর</h2>
               <p class="text-xs text-slate-500 font-bangla">জন্মদিন ও অ্যানিভার্সারি সারপ্রাইজের জন্য স্পেশাল কালেকশন</p>
             </div>
             <button onclick="filterByCategory('Magic Mirrors')" class="text-xs font-bold text-primary-600 hover:text-roseaccent-600">
@@ -1422,80 +1431,8 @@
     const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_G90x4StKSUW7Vm0Dn05aBw_9ysuXrQH";
     const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
-    let PRODUCTS = [
-      {
-        id: 101,
-        title: "মিনি ডটেড টেবিল ফটো ফ্রেম (Mini Dotted Table Frame)",
-        category: "Photo Frames",
-        price: 400,
-        oldPrice: 520,
-        image: "https://images.unsplash.com/photo-1583847268964-b28dc8f51f92?w=600&auto=format&fit=crop&q=80",
-        description: "প্রিমিয়াম ম্যাট ফিনিশ মিনি ডটেড টেবিল ফটো ফ্রেম। আপনার প্রিয়জনের ছবি ও ছোট্ট একটি শুভেচ্ছা বার্তা প্রিন্ট করে দেওয়া হবে। সাইজ: ৬x৮ ইঞ্চি।"
-      },
-      {
-        id: 102,
-        title: "LED হার্ট শেপ ম্যাজিক মিরর (LED Heart Magic Mirror)",
-        category: "Magic Mirrors",
-        price: 490,
-        oldPrice: 650,
-        image: "https://images.unsplash.com/photo-1513519245088-0e12902e5a38?w=600&auto=format&fit=crop&q=80",
-        description: "সাধারণ অবস্থায় আয়না হিসেবে কাজ করবে, কিন্তু সুইচ অন করলেই ভেতরে আপনার প্রিয়জনের রঙিন ছবি জ্বলে উঠবে। USB ক্যাবল ও ব্যাটারি সাপোর্টেড।"
-      },
-      {
-        id: 103,
-        title: "কাস্টমাইজড ফটো চকলেট গিফট বক্স (Photo Chocolate Box)",
-        category: "Chocolate Boxes",
-        price: 450,
-        oldPrice: 580,
-        image: "https://images.unsplash.com/photo-1549007994-cb92caebd54b?w=600&auto=format&fit=crop&q=80",
-        description: "বক্সের ভেতরে আপনার ছবি ও স্পেশাল মেসেজসহ ডেইরি মিল্ক ও কিটক্যাট চকলেট কম্বো। জন্মদিন বা অ্যানিভার্সারির সেরা বাজেট গিফট।"
-      },
-      {
-        id: 104,
-        title: "কাপল নেম ও ডেট উডেন ফটো ফ্রেম (Couple Memory Frame)",
-        category: "Photo Frames",
-        price: 480,
-        oldPrice: 600,
-        image: "https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?w=600&auto=format&fit=crop&q=80",
-        description: "বিশেষ দিন, তারিখ এবং দুজনের নামসহ কাস্টম ডিজাইন করা প্রিমিয়াম গ্লাস ফটো ফ্রেম। দেয়াল ও টেবিল—দুইভাবেই রাখা যাবে।"
-      },
-      {
-        id: 105,
-        title: "রাউন্ড LED গ্লোয়িং ফটো ল্যাম্প মিরর (Round Magic Mirror)",
-        category: "Magic Mirrors",
-        price: 500,
-        oldPrice: 680,
-        image: "https://images.unsplash.com/photo-1534349762230-e0cadf78f5da?w=600&auto=format&fit=crop&q=80",
-        description: "রাউন্ড শেপের স্টাইলিশ ম্যাজিক মিরর ফটো ফ্রেম। রাতের অন্ধকারে নাইট ল্যাম্প হিসেবেও দারুণ শোভা ছড়ায়।"
-      },
-      {
-        id: 106,
-        title: "পোলারয়েড ফটো ও ফেয়ারি লাইট কম্বো (Polaroid Light Set)",
-        category: "Table Decor",
-        price: 420,
-        oldPrice: 550,
-        image: "https://images.unsplash.com/photo-1513201099705-a9746e1e201f?w=600&auto=format&fit=crop&q=80",
-        description: "১২টি কাস্টম প্রিন্টেড পোলারয়েড ছবি, ১০টি উডেন ক্লিপ এবং ১০ ফুট ওয়ার্ম এলইডি ফেয়ারি লাইটসহ কমপ্লিট রুম ডেকোর প্যাকেজ।"
-      },
-      {
-        id: 107,
-        title: "লাক্সারি রোজ ও চকলেট সারপ্রাইজ বক্স (Rose & Choco Box)",
-        category: "Chocolate Boxes",
-        price: 499,
-        oldPrice: 650,
-        image: "https://images.unsplash.com/photo-1548848221-0c2e497ed557?w=600&auto=format&fit=crop&q=80",
-        description: "আর্টিফিশিয়াল রেড রোজ, কাস্টম ফটো কার্ড এবং প্রিমিয়াম চকলেট সমৃদ্ধ রোমান্টিক গিফট বক্স।"
-      },
-      {
-        id: 108,
-        title: "ক্যালেন্ডার স্পেশাল ডে মার্ক ফটো ফ্রেম (Special Date Frame)",
-        category: "Table Decor",
-        price: 440,
-        oldPrice: 560,
-        image: "https://images.unsplash.com/photo-1582555172866-f73bb12a2ab3?w=600&auto=format&fit=crop&q=80",
-        description: "আপনাদের প্রথম দেখা বা বিয়ের বিশেষ তারিখ হার্ট চিহ্ন দিয়ে হাইলাইট করা কাস্টম ক্যালেন্ডার ফটো ফ্রেম।"
-      }
-    ];
+    // Products are loaded only from Supabase; no demo products are bundled.
+    let PRODUCTS = [];
 
     const DISTRICT_THANAS = {
       Jhenaidah: ["ঝিনাইদহ সদর (Jhenaidah Sadar)", "শৈলকুপা (Shailkupa)", "হরিণাকুণ্ডু (Harinakundu)", "কালীগঞ্জ (Kaliganj)", "কোটচাঁদপুর (Kotchandpur)", "মহেশপুর (Maheshpur)"],
@@ -1762,10 +1699,11 @@
           .eq('is_active', true).order('created_at', { ascending: false });
         if (error) throw error;
         const databaseProducts = (data || []).map(mapDatabaseProduct);
-        PRODUCTS = PRODUCTS.filter(p => !p.isDatabaseProduct).concat(databaseProducts);
+        PRODUCTS = databaseProducts;
       } catch (error) {
         console.error('Could not load database products:', error);
-        // Keep the built-in catalog visible if the optional product table has not been configured.
+        // Do not fall back to sample products when the database cannot be reached.
+        PRODUCTS = [];
       }
     }
 
@@ -1909,23 +1847,31 @@
       const trendingEl = document.getElementById('trendingGrid');
       const mirrorsEl = document.getElementById('mirrorsGrid');
       const chocolateEl = document.getElementById('chocolateGrid');
-
-      if (trendingEl) {
-        trendingEl.innerHTML = PRODUCTS.slice(0, 4).map(createProductCardHTML).join('');
-      }
-      if (mirrorsEl) {
-        mirrorsEl.innerHTML = PRODUCTS.filter(p => p.category === 'Magic Mirrors' || p.category === 'Photo Frames').slice(0, 4).map(createProductCardHTML).join('');
-      }
-      if (chocolateEl) {
-        chocolateEl.innerHTML = PRODUCTS.filter(p => p.category === 'Chocolate Boxes' || p.category === 'Table Decor').map(createProductCardHTML).join('');
-      }
       const flashEl = document.getElementById('flashSaleGrid');
+      const hasProducts = PRODUCTS.length > 0;
+      const mirrorProducts = PRODUCTS.filter(p => p.category === 'Magic Mirrors' || p.category === 'Photo Frames');
+      const decorProducts = PRODUCTS.filter(p => p.category === 'Chocolate Boxes' || p.category === 'Table Decor');
+
+      if (trendingEl) trendingEl.innerHTML = PRODUCTS.slice(0, 4).map(createProductCardHTML).join('');
+      if (mirrorsEl) mirrorsEl.innerHTML = mirrorProducts.slice(0, 4).map(createProductCardHTML).join('');
+      if (chocolateEl) chocolateEl.innerHTML = decorProducts.slice(0, 4).map(createProductCardHTML).join('');
       if (flashEl) {
         flashEl.innerHTML = [...PRODUCTS]
           .sort((a, b) => getDiscountPercent(b.price, b.oldPrice) - getDiscountPercent(a.price, a.oldPrice))
           .slice(0, 4)
           .map(createProductCardHTML).join('');
       }
+
+      const emptyState = document.getElementById('emptyCatalogState');
+      const trendingSection = document.getElementById('trending-section');
+      const mirrorsSection = document.getElementById('mirrors-section');
+      const chocolateSection = document.getElementById('chocolate-section');
+      const flashSection = flashEl?.closest('section');
+      if (emptyState) emptyState.classList.toggle('hidden', hasProducts);
+      if (trendingSection) trendingSection.classList.toggle('hidden', !hasProducts);
+      if (mirrorsSection) mirrorsSection.classList.toggle('hidden', mirrorProducts.length === 0);
+      if (chocolateSection) chocolateSection.classList.toggle('hidden', decorProducts.length === 0);
+      if (flashSection) flashSection.classList.toggle('hidden', !hasProducts);
     }
 
     // ==================== 7. FILTER & SEARCH ====================
@@ -1951,7 +1897,9 @@
 
       const list = PRODUCTS.filter(p => p.category === cat);
       heading.textContent = `${cat} (${list.length} টি পণ্য)`;
-      filteredGrid.innerHTML = list.map(createProductCardHTML).join('');
+      filteredGrid.innerHTML = list.length
+        ? list.map(createProductCardHTML).join('')
+        : '<p class="col-span-full text-center py-10 text-sm text-slate-500 font-bangla">এই ক্যাটাগরিতে এখনো কোনো পণ্য যোগ করা হয়নি।</p>';
       defaultSec.classList.add('hidden');
       filteredSec.classList.remove('hidden');
     }
