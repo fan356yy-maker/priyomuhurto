@@ -2305,10 +2305,11 @@
     let pendingCustomerPhone = null;
 
     function normalizeCustomerPhone(value) {
-      let phone = value.replace(/[\\s()-]/g, '');
-      if (/^01[3-9]\\d{8}$/.test(phone)) return '+88' + phone;
-      if (/^8801[3-9]\\d{8}$/.test(phone)) return '+' + phone;
-      if (/^\\+8801[3-9]\\d{8}$/.test(phone)) return phone;
+      // Accept Bangladesh local, country-code, and international phone formats.
+      let phone = value.replace(/[\s()-]/g, '');
+      if (/^01[3-9]\d{8}$/.test(phone)) return '+88' + phone;
+      if (/^8801[3-9]\d{8}$/.test(phone)) return '+' + phone;
+      if (/^\+8801[3-9]\d{8}$/.test(phone)) return phone;
       return null;
     }
 
@@ -2406,7 +2407,7 @@
       const fullName = document.getElementById('customerFullName').value.trim();
       const signup = customerAuthMode === 'signup';
       const otpMode = !!pendingCustomerPhone;
-      const emailMode = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(identifier);
+      const emailMode = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(identifier);
       const phone = emailMode ? null : normalizeCustomerPhone(identifier);
       if (!otpMode && !emailMode && !phone) {
         showCustomerAuth('সঠিক ইমেইল অথবা বাংলাদেশের ১১ সংখ্যার মোবাইল নম্বর দিন।', true);
