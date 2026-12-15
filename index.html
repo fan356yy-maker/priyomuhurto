@@ -595,6 +595,55 @@
       #heroSliderTrack > div:nth-child(3) { min-height: 225px; }
     }
 
+
+/* Site-wide Ivory and Champagne Gold polish */
+:root { --pm-ivory:#fffdf8; --pm-cream:#f7f1e5; --pm-champagne:#d5b875; --pm-gold:#a98236; --pm-ink:#403522; --pm-muted:#746b5b; --pm-line:#e8ddc5; }
+body { background:#faf8f2 !important; color:var(--pm-ink); }
+#storefrontView { background:transparent; }
+#storefrontView section[id$="-section"] h2,
+#storefrontView .pm-category-showcase h2 { color:#403522 !important; letter-spacing:-.02em; }
+#storefrontView .pm-eyebrow { color:#98732f !important; }
+#storefrontView .cat-pill { border-color:#e5d8ba !important; background:#fffdf8 !important; color:#655638 !important; }
+#storefrontView .cat-pill.active { background:linear-gradient(135deg,#b58c43,#d8bd7d) !important; color:#fff !important; border-color:#b58c43 !important; box-shadow:0 5px 14px rgba(157,119,48,.18) !important; }
+.pm-category-tile { background:linear-gradient(145deg,#fffefa,#f8f1e3) !important; border-color:#e8dcc1 !important; color:#493b25 !important; }
+.pm-category-tile:hover { border-color:#c6a45d !important; box-shadow:0 12px 26px rgba(125,95,42,.11) !important; }
+.pm-category-icon { color:#98712f !important; background:#f3ead6 !important; }
+.pm-category-tile small { color:#796d58 !important; }
+.pm-flash-section { background:linear-gradient(120deg,#fffefa,#f7f0e2) !important; border-color:#e5d5b1 !important; }
+.pm-flash-tag { background:linear-gradient(135deg,#b58c43,#d8bd7d) !important; color:#fff !important; }
+#trendingGrid > div, #mirrorsGrid > div, #chocolateGrid > div, #filteredGrid > div, #flashSaleGrid > div {
+  border:1px solid #e9dfcc !important; border-radius:18px !important; background:#fffefa !important;
+  box-shadow:0 5px 18px rgba(74,57,27,.055) !important; transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease !important;
+}
+#trendingGrid > div:hover, #mirrorsGrid > div:hover, #chocolateGrid > div:hover, #filteredGrid > div:hover, #flashSaleGrid > div:hover {
+  transform:translateY(-3px); border-color:#d5bd83 !important; box-shadow:0 13px 28px rgba(74,57,27,.11) !important;
+}
+#trendingGrid h3, #mirrorsGrid h3, #chocolateGrid h3, #filteredGrid h3, #flashSaleGrid h3 { color:#403522 !important; line-height:1.55; }
+#trendingGrid .text-primary-600, #mirrorsGrid .text-primary-600, #chocolateGrid .text-primary-600, #filteredGrid .text-primary-600, #flashSaleGrid .text-primary-600 { color:#94702f !important; }
+#trendingGrid .bg-roseaccent-600, #mirrorsGrid .bg-roseaccent-600, #chocolateGrid .bg-roseaccent-600, #filteredGrid .bg-roseaccent-600, #flashSaleGrid .bg-roseaccent-600 { background:#a98236 !important; }
+#trendingGrid button[onclick^="addToCart"], #mirrorsGrid button[onclick^="addToCart"], #chocolateGrid button[onclick^="addToCart"], #filteredGrid button[onclick^="addToCart"], #flashSaleGrid button[onclick^="addToCart"] {
+  border-color:#d9c79e !important; color:#80612b !important; background:#fffdf8 !important; border-radius:11px !important;
+}
+#trendingGrid button[onclick^="addToCart"]:hover, #mirrorsGrid button[onclick^="addToCart"]:hover, #chocolateGrid button[onclick^="addToCart"]:hover, #filteredGrid button[onclick^="addToCart"]:hover, #flashSaleGrid button[onclick^="addToCart"]:hover {
+  background:#f4ead4 !important;
+}
+#trendingGrid button[onclick^="orderNowDirect"], #mirrorsGrid button[onclick^="orderNowDirect"], #chocolateGrid button[onclick^="orderNowDirect"], #filteredGrid button[onclick^="orderNowDirect"], #flashSaleGrid button[onclick^="orderNowDirect"] {
+  background:linear-gradient(135deg,#a98236,#d0b16d) !important; color:#fff !important; border-radius:11px !important;
+  box-shadow:0 5px 13px rgba(157,119,48,.16) !important;
+}
+#trendingGrid button[onclick^="orderNowDirect"]:hover, #mirrorsGrid button[onclick^="orderNowDirect"]:hover, #chocolateGrid button[onclick^="orderNowDirect"]:hover, #filteredGrid button[onclick^="orderNowDirect"]:hover, #flashSaleGrid button[onclick^="orderNowDirect"]:hover { filter:brightness(.96); }
+#storefrontView button, #storefrontView a { -webkit-tap-highlight-color:transparent; }
+#storefrontView .text-slate-500, #storefrontView .text-stone-500 { color:#746b5b !important; }
+#storefrontView .text-slate-400, #storefrontView .text-stone-400 { color:#8a806d !important; }
+footer { background:linear-gradient(135deg,#f4ecdc,#e9ddc3) !important; color:#615238 !important; border-top:1px solid #dfcfaa; }
+footer h3 { color:#80612b !important; }
+footer a, footer p, footer li, footer .text-slate-400, footer .text-slate-500 { color:#71634b !important; }
+footer a:hover { color:#9b762f !important; }
+footer .border-slate-800 { border-color:#d9c9a8 !important; }
+@media(max-width:640px) {
+  #trendingGrid > div, #mirrorsGrid > div, #chocolateGrid > div, #filteredGrid > div, #flashSaleGrid > div { border-radius:15px !important; }
+}
+
 </style>
   <meta name="description" content="প্রিয় মুহূর্ত — কাস্টমাইজড ফটো ফ্রেম, LED ম্যাজিক মিরর ও প্রিমিয়াম গিফট বক্স। ঝিনাইদহসহ সারাদেশে হোম ডেলিভারি।" />
   <meta name="theme-color" content="#080808" />
