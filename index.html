@@ -1784,56 +1784,38 @@ footer .footer-brand-description .footer-brand-tagline {
       const discount = getDiscountPercent(product.price, product.oldPrice);
       const cartItem = cart.find(c => c.id === product.id);
       const isWished = wishlist.includes(product.id);
-
-      const cartActionHTML = cartItem
-        ? `
-          <div class="w-full h-9 rounded-xl border border-primary-600 bg-stone-100 flex items-center justify-between px-1">
-            <button onclick="updateCardQty(${product.id}, -1)" class="w-6 h-6 rounded-lg bg-white text-primary-600 font-bold shadow-2xs flex items-center justify-center hover:bg-stone-200" aria-label="Decrease">
-              <i class="fa-solid fa-minus text-[10px]"></i>
-            </button>
-            <span class="text-xs font-extrabold text-primary-600">${cartItem.qty}</span>
-            <button onclick="updateCardQty(${product.id}, 1)" class="w-6 h-6 rounded-lg bg-primary-600 text-gold-400 font-bold shadow-2xs flex items-center justify-center hover:bg-primary-700" aria-label="Increase">
-              <i class="fa-solid fa-plus text-[10px]"></i>
-            </button>
-          </div>
-        `
-        : `
-          <button onclick="addToCart(${product.id}, 1)" class="w-full h-9 rounded-xl border border-stone-300 bg-white hover:bg-primary-600 text-primary-600 hover:text-white font-bold text-[10px] sm:text-xs flex items-center justify-center gap-1 transition">
-            <i class="fa-solid fa-cart-shopping text-[10px]"></i> Add to Cart
-          </button>
-        `;
-
+      const stock = Math.max(0, Number(product.stock || 0));
+      const outOfStock = stock <= 0;
+      const cartActionHTML = outOfStock
+        ? '<div class="col-span-2 h-9 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 font-extrabold text-xs flex items-center justify-center">OUT OF STOCK</div>'
+        : cartItem
+          ? `<div class="w-full h-9 rounded-xl border border-primary-600 bg-stone-100 flex items-center justify-between px-1">
+              <button onclick="updateCardQty(${product.id}, -1)" class="w-6 h-6 rounded-lg bg-white text-primary-600 font-bold">−</button>
+              <span class="text-xs font-extrabold text-primary-600">${cartItem.qty}</span>
+              <button onclick="updateCardQty(${product.id}, 1)" ${cartItem.qty >= stock ? 'disabled' : ''} class="w-6 h-6 rounded-lg bg-primary-600 text-white font-bold disabled:opacity-40">+</button>
+            </div>`
+          : `<button onclick="addToCart(${product.id}, 1)" class="w-full h-9 rounded-xl border border-stone-300 bg-white text-primary-600 font-bold text-xs">Add to Cart</button>`;
       return `
-        <div class="bg-white rounded-2xl border border-stone-200/90 p-2.5 sm:p-3 flex flex-col justify-between shadow-2xs hover:shadow-md hover:border-gold-500/40 transition group">
+        <div class="bg-white rounded-2xl border border-stone-200 p-2.5 sm:p-3 flex flex-col justify-between shadow-sm">
           <div>
             <div class="relative aspect-square rounded-xl overflow-hidden bg-stone-100 mb-2.5">
-              <img onclick="openProductDetail(${product.id})" src="${product.image}" alt="${product.title}" class="w-full h-full object-cover cursor-pointer group-hover:scale-105 transition-transform duration-300" />
-              <span class="absolute top-2 right-2 px-2 py-0.5 rounded-md bg-roseaccent-600 text-white text-[10px] font-extrabold shadow-xs">
-                -${discount}%
-              </span>
-              <button onclick="toggleWishlist(${product.id})" class="absolute top-2 left-2 w-7 h-7 rounded-full bg-white/90 text-roseaccent-600 flex items-center justify-center shadow-xs hover:scale-110 transition" aria-label="Wishlist">
-                <i class="${isWished ? 'fa-solid' : 'fa-regular'} fa-heart text-xs"></i>
-              </button>
+              <img onclick="openProductDetail(${product.id})" src="${product.image}" alt="${product.title}" class="w-full h-full object-cover cursor-pointer" />
+              <span class="absolute top-2 right-2 px-2 py-0.5 rounded-md bg-roseaccent-600 text-white text-[10px] font-extrabold">-${discount}%</span>
+              ${outOfStock ? '<span class="absolute inset-0 flex items-center justify-center bg-black/55 text-white font-extrabold text-sm tracking-wider">OUT OF STOCK</span>' : ''}
+              <button onclick="toggleWishlist(${product.id})" class="absolute top-2 left-2 w-7 h-7 rounded-full bg-white/90 text-roseaccent-600 flex items-center justify-center shadow" aria-label="Wishlist"><i class="${isWished ? 'fa-solid' : 'fa-regular'} fa-heart text-xs"></i></button>
             </div>
-
-            <h3 onclick="openProductDetail(${product.id})" class="text-xs sm:text-sm font-semibold text-slate-800 line-clamp-2 min-h-[2.4rem] cursor-pointer hover:text-roseaccent-600 font-bangla">
-              ${product.title}
-            </h3>
-
-            <div class="flex items-center gap-2 mt-1.5 mb-2.5">
+            <h3 onclick="openProductDetail(${product.id})" class="text-xs sm:text-sm font-semibold text-slate-800 line-clamp-2 min-h-[2.4rem] cursor-pointer font-bangla">${product.title}</h3>
+            <div class="flex items-center gap-2 mt-1.5 mb-2.5 flex-wrap">
               <span class="text-sm sm:text-base font-extrabold text-primary-600">৳ ${product.price}</span>
               <span class="text-[11px] text-slate-400 line-through">৳ ${product.oldPrice}</span>
+              <span class="ml-auto text-[10px] font-bold ${outOfStock ? 'text-rose-600' : 'text-emerald-700'}">${outOfStock ? 'স্টক শেষ' : 'স্টকে: ' + stock + ' টি'}</span>
             </div>
           </div>
-
           <div class="grid grid-cols-2 gap-1.5">
             ${cartActionHTML}
-            <button onclick="orderNowDirect(${product.id})" class="w-full h-9 rounded-xl bg-primary-600 hover:bg-primary-700 text-gold-400 font-extrabold text-[10px] sm:text-xs flex items-center justify-center gap-1 transition shadow-sm">
-              <i class="fa-solid fa-bolt text-[10px]"></i> Buy Now
-            </button>
+            ${outOfStock ? '' : `<button onclick="orderNowDirect(${product.id})" class="w-full h-9 rounded-xl bg-primary-600 text-gold-400 font-extrabold text-xs"><i class="fa-solid fa-bolt"></i> Buy Now</button>`}
           </div>
-        </div>
-      `;
+        </div>`;
     }
 
     let adminProductsCache = [];
@@ -2171,6 +2153,10 @@ footer .footer-brand-description .footer-brand-tagline {
       if (!p) return;
 
       const discount = getDiscountPercent(p.price, p.oldPrice);
+      const inStock = Number(p.stock || 0) > 0;
+      const detailActions = inStock
+        ? `<button onclick="addToCart(${p.id}, 1)" class="py-3 rounded-xl border-2 border-primary-600 text-primary-600 font-extrabold text-xs">Add to Cart</button><button onclick="orderNowDirect(${p.id})" class="py-3 rounded-xl bg-primary-600 text-gold-400 font-extrabold text-xs">ORDER NOW</button>`
+        : '<div class="col-span-2 py-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-center font-extrabold">OUT OF STOCK</div>';
       const detailContainer = document.getElementById('productDetailContent');
 
       detailContainer.innerHTML = `
@@ -2195,18 +2181,11 @@ footer .footer-brand-description .footer-brand-tagline {
             </p>
 
             <div class="text-xs text-slate-500 space-y-1">
-              <p><i class="fa-solid fa-check text-emerald-600 mr-1.5"></i> ইন স্টক (অর্ডার করার পর কাস্টমাইজ করে পাঠানো হয়)</p>
+              <p class="${inStock ? 'text-emerald-700' : 'text-rose-700'} font-extrabold">${inStock ? 'স্টকে আছে — ' + Number(p.stock) + ' টি' : 'OUT OF STOCK — বর্তমানে পণ্যটি নেই'}</p>
               <p><i class="fa-solid fa-truck text-primary-600 mr-1.5"></i> ঝিনাইদহ শহরে ৳৬০ এবং সারাদেশে ৳১২০ ডেলিভারি চার্জ</p>
             </div>
 
-            <div class="grid grid-cols-2 gap-3 pt-2">
-              <button onclick="addToCart(${p.id}, 1)" class="py-3 rounded-xl border-2 border-primary-600 text-primary-600 hover:bg-primary-50 font-extrabold text-xs sm:text-sm transition">
-                <i class="fa-solid fa-cart-plus mr-1"></i> Add to Cart
-              </button>
-              <button onclick="orderNowDirect(${p.id})" class="py-3 rounded-xl bg-primary-600 hover:bg-primary-700 text-gold-400 font-extrabold text-xs sm:text-sm shadow transition">
-                ORDER NOW <i class="fa-solid fa-bolt ml-1"></i>
-              </button>
-            </div>
+            <div class="grid grid-cols-2 gap-3 pt-2">${detailActions}</div>
           </div>
         </div>
       `;
@@ -2223,6 +2202,9 @@ footer .footer-brand-description .footer-brand-tagline {
       if (!product) return;
 
       const existing = cart.find(c => c.id === productId);
+      const stock = Math.max(0, Number(product.stock || 0));
+      if (stock <= 0) { showToast('দুঃখিত, পণ্যটি OUT OF STOCK।'); return; }
+      if (Number(existing?.qty || 0) + Number(qty || 0) > stock) { showToast('পর্যাপ্ত স্টক নেই। বর্তমানে আছে ' + stock + ' টি।'); return; }
       if (existing) {
         existing.qty += qty;
       } else {
@@ -2277,6 +2259,7 @@ footer .footer-brand-description .footer-brand-tagline {
         showToast('পণ্যটি পাওয়া যায়নি। আবার চেষ্টা করুন।');
         return;
       }
+      if (Number(product.stock || 0) <= 0) { showToast('দুঃখিত, পণ্যটি OUT OF STOCK।'); return; }
       if (instantCheckoutItems) clearInstantCheckout();
       instantCheckoutPreviousDiscount = appliedDiscount;
       appliedDiscount = 0;
@@ -2455,6 +2438,13 @@ footer .footer-brand-description .footer-brand-tagline {
       const note = document.getElementById('custNote').value.trim();
       const payment = document.querySelector('input[name="paymentMethod"]:checked')?.value || 'Cash on Delivery';
 
+      for (const item of orderItems) {
+        const product = PRODUCTS.find(p => Number(p.id) === Number(item.id));
+        if (!product || Number(product.stock || 0) < Number(item.qty || 0)) {
+          showToast('দুঃখিত, ' + item.title + ' পর্যাপ্ত স্টকে নেই। আবার কার্ট দেখুন।');
+          await loadStoreProducts(); renderAllGrids(); renderCartDrawer(); return;
+        }
+      }
       const subtotal = orderItems.reduce((sum, item) => sum + item.price * item.qty, 0);
       const shipping = getDeliveryCharge();
       const discount = Math.min(appliedDiscount, subtotal);
@@ -2493,6 +2483,18 @@ footer .footer-brand-description .footer-brand-tagline {
           total: grandTotal
         }]);
         if (error) throw error;
+
+        // Deduct purchased quantities from the live Supabase inventory.
+        for (const item of orderItems) {
+          const product = PRODUCTS.find(p => Number(p.id) === Number(item.id));
+          if (!product?.isDatabaseProduct) continue;
+          const oldStock = Number(product.stock || 0);
+          const newStock = Math.max(0, oldStock - Number(item.qty || 0));
+          const { error: stockUpdateError } = await supabaseClient.from('products')
+            .update({ stock: newStock }).eq('id', product.id).eq('stock', oldStock);
+          if (stockUpdateError) console.error('Could not update product stock:', stockUpdateError);
+          product.stock = newStock;
+        }
 
         const newOrder = {
           orderId: orderId,
