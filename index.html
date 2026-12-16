@@ -2607,10 +2607,12 @@ footer .footer-brand-description .footer-brand-tagline {
     let pendingCustomerPhone = null;
 
     function normalizeCustomerPhone(value) {
-      let phone = value.replace(/[\\s()-]/g, '');
-      if (/^01[3-9]\\d{8}$/.test(phone)) return '+88' + phone;
-      if (/^8801[3-9]\\d{8}$/.test(phone)) return '+' + phone;
-      if (/^\\+8801[3-9]\\d{8}$/.test(phone)) return phone;
+      // Accept Bangla or English digits and common Bangladesh phone formats.
+      const digits = String(value || '').replace(/[০-৯]/g, digit => '০১২৩৪৫৬৭৮৯'.indexOf(digit)).trim();
+      const phone = digits.replace(/[\s()-]/g, '');
+      if (/^01[3-9]\d{8}$/.test(phone)) return '+88' + phone;
+      if (/^8801[3-9]\d{8}$/.test(phone)) return '+' + phone;
+      if (/^\+8801[3-9]\d{8}$/.test(phone)) return phone;
       return null;
     }
 
@@ -2708,7 +2710,8 @@ footer .footer-brand-description .footer-brand-tagline {
       const fullName = document.getElementById('customerFullName').value.trim();
       const signup = customerAuthMode === 'signup';
       const otpMode = !!pendingCustomerPhone;
-      const emailMode = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(identifier);
+      const normalizedIdentifier = identifier.trim();
+      const emailMode = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedIdentifier);
       const phone = emailMode ? null : normalizeCustomerPhone(identifier);
       if (!otpMode && !emailMode && !phone) {
         showCustomerAuth('সঠিক ইমেইল অথবা বাংলাদেশের ১১ সংখ্যার মোবাইল নম্বর দিন।', true);
@@ -2732,7 +2735,7 @@ footer .footer-brand-description .footer-brand-tagline {
           const options = { data: { full_name: fullName } };
           if (emailMode) {
             options.emailRedirectTo = window.location.origin;
-            ({ data, error } = await supabaseClient.auth.signUp({ email: identifier, password, options }));
+            ({ data, error } = await supabaseClient.auth.signUp({ email: normalizedIdentifier.toLowerCase(), password, options }));
           } else {
             ({ data, error } = await supabaseClient.auth.signUp({ phone, password, options }));
           }
@@ -2761,7 +2764,7 @@ footer .footer-brand-description .footer-brand-tagline {
           }
         } else {
           if (emailMode) {
-            ({ data, error } = await supabaseClient.auth.signInWithPassword({ email: identifier, password }));
+            ({ data, error } = await supabaseClient.auth.signInWithPassword({ email: normalizedIdentifier.toLowerCase(), password }));
           } else {
             ({ data, error } = await supabaseClient.auth.signInWithPassword({ phone, password }));
           }
