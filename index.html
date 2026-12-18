@@ -1638,6 +1638,8 @@ footer .footer-brand-description .footer-brand-tagline {
 
     // Products are loaded only from Supabase; no demo products are bundled.
     let PRODUCTS = [];
+    // Public read-only bridge for the storefront support widget; products remain sourced from Supabase.
+    window.getPmAiProducts = () => PRODUCTS;
 
     const DISTRICT_THANAS = {
       Jhenaidah: ["ঝিনাইদহ সদর (Jhenaidah Sadar)", "শৈলকুপা (Shailkupa)", "হরিণাকুণ্ডু (Harinakundu)", "কালীগঞ্জ (Kaliganj)", "কোটচাঁদপুর (Kotchandpur)", "মহেশপুর (Maheshpur)"],
@@ -2982,12 +2984,84 @@ footer .footer-brand-description .footer-brand-tagline {
 (() => {
  let busy=false;
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const bn=/[\\u0980-\\u09FF]/;
+ const isBangla=q=>bn.test(q);
+ const normalize=s=>String(s??'').toLocaleLowerCase().normalize('NFKC')
+   .replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d))
+   .replace(/[^\\p{L}\\p{N}]+/gu,' ').trim();
+ const aliases=[
+  ['face wash','facewash','ফেসওয়াশ','ফেস ওয়াশ','ফেসওয়াশ','মুখ ধোয়ার ফেসওয়াশ','facial cleanser','cleanser'],
+  ['sunscreen','sun screen','সানস্ক্রিন','সান স্ক্রিন'],
+  ['moisturizer','moisturiser','ময়েশ্চারাইজার','ময়েশ্চারাইজার'],
+  ['shampoo','শ্যাম্পু'],['soap','সাবান'],['serum','সেরাম'],['cream','ক্রিম'],
+  ['lipstick','লিপস্টিক'],['perfume','পারফিউম','সুগন্ধি'],['watch','ঘড়ি','ঘড়ি'],
+  ['led light','led lights','এলইডি লাইট','লেড লাইট','এল ই ডি লাইট'],
+  ['magic mirror','ম্যাজিক মিরর'],['photo frame','ফটো ফ্রেম','ছবির ফ্রেম'],
+  ['gift box','গিফট বক্স','উপহারের বাক্স'],['chocolate','চকলেট','চকোলেট'],
+  ['teddy bear','টেডি বিয়ার','টেডি বিয়ার'],['bag','ব্যাগ'],['wallet','ওয়ালেট','মানিব্যাগ'],
+  ['charger','চার্জার'],['headphone','হেডফোন'],['speaker','স্পিকার'],
+  ['mouse','মাউস'],['keyboard','কিবোর্ড','কীবোর্ড'],['mobile','মোবাইল','ফোন'],
+  ['ring','আংটি'],['necklace','নেকলেস','হার'],['lamp','ল্যাম্প','বাতি']
+ ];
+ const canonical=s=>{
+  const n=normalize(s);
+  for(const group of aliases) if(group.some(a=>normalize(a)===n)) return normalize(group[0]);
+  return n;
+ };
+ const expand=s=>{
+  const n=normalize(s), out=new Set([n,canonical(n)]);
+  for(const group of aliases) if(group.some(a=>normalize(a)===n)) group.forEach(a=>out.add(normalize(a)));
+  return [...out].filter(Boolean);
+ };
  function bubble(t,w='bot'){const b=document.getElementById('pmAiMessages'),e=document.createElement('div');e.className='pm-ai-bubble '+w;e.textContent=t;b.appendChild(e);b.scrollTop=b.scrollHeight;}
- function findProducts(q){const all=Array.isArray(window.PRODUCTS)?window.PRODUCTS:[],words=q.toLocaleLowerCase('bn-BD').split(/\s+/).filter(w=>w.length>1&&!['দেখাও','দেখান','চাই','কিনব','আছে','কোন','একটা','আমাকে','দাম','কত','পণ্য','প্রোডাক্ট'].includes(w));if(!words.length)return [];return all.map(p=>{const title=String(p.title||'').toLocaleLowerCase('bn-BD'),hay=[p.title,p.category,p.description].join(' ').toLocaleLowerCase('bn-BD');return{p,score:words.reduce((n,w)=>n+(hay.includes(w)?(title.includes(w)?3:1):0),0)}}).filter(x=>x.score>0).sort((a,b)=>b.score-a.score).slice(0,4).map(x=>x.p);}
- function showProducts(items){const box=document.getElementById('pmAiMessages');items.forEach(p=>{const id=Number(p.id),stock=Math.max(0,Number(p.stock||0)),img=p.image||p.image_url||'',c=document.createElement('article');c.className='pm-ai-product';c.innerHTML='<img src="'+esc(img)+'" alt="'+esc(p.title)+'" loading="lazy"><div class="min-w-0"><strong class="block text-xs text-stone-900 font-bangla">'+esc(p.title)+'</strong><p class="text-sm font-extrabold text-[#98742b] mt-1">৳ '+Number(p.price||0).toLocaleString('bn-BD')+'</p><p class="text-[10px] '+(stock>0?'text-emerald-700':'text-rose-700')+'">'+(stock>0?'স্টকে আছে: '+stock+' টি':'OUT OF STOCK')+'</p><div class="flex gap-1 mt-2"><button type="button" class="bg-[#17130f] text-[#f1cf70]" data-pm-add="'+id+'" '+(stock>0?'':'disabled')+'>কার্টে যোগ</button><button type="button" class="border border-stone-300 text-stone-700" data-pm-view="'+id+'">বিস্তারিত</button></div></div>';c.addEventListener('click',e=>{const a=e.target.closest('[data-pm-add]'),v=e.target.closest('[data-pm-view]');if(a&&typeof addToCart==='function')addToCart(Number(a.dataset.pmAdd),1);if(v&&typeof openProductDetail==='function')openProductDetail(Number(v.dataset.pmView));});box.appendChild(c);});box.scrollTop=box.scrollHeight;}
- function faq(q){const m=q.toLocaleLowerCase('bn-BD');if(/আসসালামু|সালাম|হ্যালো|হাই|hello|^hi$/i.test(m))return'ওয়ালাইকুম আসসালাম! প্রিয় মুহূর্তে স্বাগতম। কী ধরনের উপহার বা পণ্য খুঁজছেন?';if(/ডেলিভারি|কুরিয়ার|কুরিয়ার|পৌঁছ|কত দিন|কতদিন/i.test(m))return'ঝিনাইদহ শহরে ডেলিভারি চার্জ ৬০ টাকা এবং সারাদেশে ১২০ টাকা। অর্ডার নিশ্চিত হলে ডেলিভারির আপডেট জানানো হবে।';if(/পেমেন্ট|বিকাশ|নগদ|রকেট|টাকা.*দেব/i.test(m))return'পেমেন্টের পদ্ধতি জানতে Checkout পেজের নির্দেশনা দেখুন। সমস্যা হলে WhatsApp-এ যোগাযোগ করুন: 01707483913।';if(/অর্ডার|কিনব|কিনতে|কীভাবে.*কিন|কিভাবে.*কিন/i.test(m))return'পণ্যটি খুঁজে “কার্টে যোগ” চাপুন, অথবা “বিস্তারিত” থেকে অর্ডার করুন। অ্যাকাউন্ট না খুলেও অর্ডার করা যাবে।';if(/যোগাযোগ|ফোন|নাম্বার|নম্বর|সাপোর্ট|মানুষের সাথে/i.test(m))return'সরাসরি সহায়তার জন্য WhatsApp-এ মেসেজ করুন: 01707483913। আমাদের সাপোর্ট টিম সাহায্য করবে।';if(/ধন্যবাদ|থ্যাংক|thanks/i.test(m))return'আপনাকেও ধন্যবাদ! আর কোনো সাহায্য লাগলে লিখুন।';return'';}
+ function tokenize(s){return normalize(s).split(/\\s+/).filter(w=>w.length>1&&!['দেখাও','দেখান','চাই','কিনব','আছে','কোন','একটা','আমাকে','দাম','কত','পণ্য','প্রোডাক্ট','দিবে','দিবেন','please','show','me','do','you','have','the','is','there','any','price','cost','want','need','find','search','for','available'].includes(w));}
+ function findProducts(q){
+  const all=typeof window.getPmAiProducts==='function'?window.getPmAiProducts():[];
+  const words=tokenize(q); if(!words.length)return [];
+  const expanded=words.flatMap(expand);
+  return all.map(p=>{
+   const title=normalize(p.title), category=normalize(p.category), desc=normalize(p.description);
+   const hay=normalize([p.title,p.category,p.description].join(' '));
+   let score=0;
+   for(const w of expanded){if(!w)continue;if(title.includes(w))score+=5;else if(category.includes(w))score+=3;else if(desc.includes(w))score+=1;}
+   const whole=canonical(q);
+   if(whole.length>2 && (title.includes(whole)||hay.includes(whole)))score+=8;
+   return {p,score};
+  }).filter(x=>x.score>0).sort((a,b)=>b.score-a.score).slice(0,4).map(x=>x.p);
+ }
+ function showProducts(items,english){
+  const box=document.getElementById('pmAiMessages');
+  items.forEach(p=>{
+   const id=Number(p.id),stock=Math.max(0,Number(p.stock||0)),img=p.image||p.image_url||'',available=stock>0;
+   const c=document.createElement('article');c.className='pm-ai-product';
+   c.innerHTML='<img src="'+esc(img)+'" alt="'+esc(p.title)+'" loading="lazy"><div class="min-w-0"><strong class="block text-xs text-stone-900">'+esc(p.title)+'</strong><p class="text-sm font-extrabold text-[#98742b] mt-1">৳ '+Number(p.price||0).toLocaleString(english?'en-BD':'bn-BD')+'</p><p class="text-[10px] '+(available?'text-emerald-700':'text-rose-700')+'">'+(available?(english?'In stock: ':'স্টকে আছে: ')+stock+(english?' item(s)':' টি'):(english?'Out of stock':'স্টক শেষ'))+'</p>'+(p.description?'<p class="text-[11px] text-stone-600 mt-1">'+esc(p.description)+'</p>':'')+'<div class="flex gap-1 mt-2"><button type="button" class="bg-[#17130f] text-[#f1cf70]" data-pm-add="'+id+'" '+(available?'':'disabled')+'>'+(english?'Add to cart':'কার্টে যোগ')+'</button><button type="button" class="border border-stone-300 text-stone-700" data-pm-view="'+id+'">'+(english?'Details':'বিস্তারিত')+'</button></div></div>';
+   c.addEventListener('click',e=>{const a=e.target.closest('[data-pm-add]'),v=e.target.closest('[data-pm-view]');if(a&&typeof addToCart==='function')addToCart(Number(a.dataset.pmAdd),1);if(v&&typeof openProductDetail==='function')openProductDetail(Number(v.dataset.pmView));});
+   box.appendChild(c);
+  });box.scrollTop=box.scrollHeight;
+ }
+ function faq(q,english){
+  const m=normalize(q);
+  if(/hello|hi|hey|হ্যালো|হাই|আসসালামু|সালাম/.test(m))return english?'Welcome to Priyo Muhurto! What product or gift are you looking for?':'প্রিয় মুহূর্তে স্বাগতম! কী ধরনের পণ্য বা উপহার খুঁজছেন?';
+  if(/delivery|shipping|courier|ডেলিভারি|কুরিয়ার|কুরিয়ার|পৌঁছ/.test(m))return english?'Delivery charge: ৳60 in Jhenaidah and ৳120 nationwide.':'ঝিনাইদহ শহরে ডেলিভারি চার্জ ৬০ টাকা এবং সারাদেশে ১২০ টাকা।';
+  if(/payment|bkash|nagad|rocket|পেমেন্ট|বিকাশ|নগদ|রকেট/.test(m))return english?'Please check the payment instructions at checkout. For help, WhatsApp 01707483913.':'পেমেন্টের পদ্ধতি জানতে Checkout পেজের নির্দেশনা দেখুন। সমস্যা হলে WhatsApp: 01707483913।';
+  if(/order|checkout|অর্ডার|কিনব|কিনতে/.test(m))return english?'Add a product to your cart, then continue to checkout. You can order without creating an account.':'পণ্যটি কার্টে যোগ করে Checkout থেকে অর্ডার করুন। অ্যাকাউন্ট ছাড়াও অর্ডার করা যাবে।';
+  if(/contact|phone|number|support|যোগাযোগ|ফোন|নাম্বার|নম্বর|সাপোর্ট/.test(m))return english?'Contact our support team on WhatsApp: 01707483913.':'সরাসরি সহায়তার জন্য WhatsApp-এ মেসেজ করুন: 01707483913।';
+  if(/thanks|thank you|ধন্যবাদ|থ্যাংক/.test(m))return english?'You are welcome! Let us know if you need anything else.':'আপনাকেও ধন্যবাদ! আর কোনো সাহায্য লাগলে লিখুন।';
+  return '';
+ }
  window.pmAiToggle=function(force){const p=document.getElementById('pmAiPanel'),o=typeof force==='boolean'?force:!p.classList.contains('pm-ai-open');p.classList.toggle('pm-ai-open',o);if(o)setTimeout(()=>document.getElementById('pmAiInput').focus(),80);};
- window.pmAiSend=async function(){if(busy)return;const i=document.getElementById('pmAiInput'),q=i.value.trim();if(!q)return;i.value='';bubble(q,'user');busy=true;const st=document.getElementById('pmAiStatus');st.textContent='উত্তর খুঁজছি…';try{const a=faq(q),p=findProducts(q);if(a)bubble(a);if(p.length){if(!a)bubble('আপনার মেসেজ অনুযায়ী এই পণ্যগুলো পেয়েছি:');showProducts(p);}else if(!a)bubble('দুঃখিত, এই প্রশ্নের নির্দিষ্ট উত্তর আমার কাছে নেই। পণ্যের নাম অথবা “ডেলিভারি”, “অর্ডার”, “পেমেন্ট” লিখে চেষ্টা করুন। সরাসরি সাহায্যের জন্য WhatsApp: 01707483913।');st.textContent='আরও সাহায্য লাগলে লিখুন';}catch(e){console.error(e);bubble('সাময়িক সমস্যা হয়েছে। WhatsApp-এ যোগাযোগ করুন: 01707483913।');st.textContent='সাময়িক সমস্যা হয়েছে';}finally{busy=false;}};
+ window.pmAiSend=async function(){
+  if(busy)return;const i=document.getElementById('pmAiInput'),q=i.value.trim();if(!q)return;i.value='';bubble(q,'user');busy=true;
+  const st=document.getElementById('pmAiStatus'),english=!isBangla(q);st.textContent=english?'Searching products…':'পণ্য খুঁজছি…';
+  try{
+   const products= findProducts(q), answer=faq(q,english);
+   if(products.length){bubble(english?'Here are the matching products from our current catalog:':'আপনার প্রশ্নের সঙ্গে মিলে যাওয়া পণ্যগুলো আমাদের বর্তমান তালিকা থেকে পেয়েছি:');showProducts(products,english);}
+   else if(answer)bubble(answer);
+   else bubble(english?'I could not find a matching product in our current catalog. Please try the product name or contact support on WhatsApp: 01707483913.':'আমাদের বর্তমান পণ্যের তালিকায় আপনার প্রশ্নের সঙ্গে মিলে এমন পণ্য খুঁজে পাইনি। পণ্যের নামটি আরেকভাবে লিখে চেষ্টা করুন, অথবা WhatsApp-এ যোগাযোগ করুন: 01707483913।');
+   st.textContent=english?'Free product and support search':'ফ্রি পণ্য ও সাপোর্ট সার্চ';
+  }catch(e){console.error(e);bubble(isBangla(q)?'সাময়িক সমস্যা হয়েছে। WhatsApp-এ যোগাযোগ করুন: 01707483913।':'Something went wrong. Please contact WhatsApp support: 01707483913.');st.textContent='';}
+  finally{busy=false;}
+ };
 })();
 </script>
 </body>
