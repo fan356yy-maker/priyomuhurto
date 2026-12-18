@@ -712,6 +712,22 @@ footer .footer-brand-description .footer-brand-tagline {
   <meta property="og:title" content="প্রিয় মুহূর্ত | Premium Custom Gift Boutique" />
   <meta property="og:description" content="ভালোবাসার স্মৃতিকে উপহার দিন — কাস্টমাইজড গিফট, ফটো ফ্রেম ও ম্যাজিক মিরর।" />
   <meta property="og:type" content="website" />
+
+<style>
+#pmAiLauncher{background:linear-gradient(135deg,#17130f,#3a2b13);color:#f1cf70;border:1px solid #c9a64b}
+#pmAiPanel{position:fixed;right:14px;bottom:108px;width:min(390px,calc(100vw - 28px));height:min(570px,calc(100dvh - 190px));z-index:60;background:#fffdf8;border:1px solid #d8c28a;border-radius:20px;box-shadow:0 18px 60px #0003;display:none;overflow:hidden}
+#pmAiPanel.pm-ai-open{display:flex;flex-direction:column}
+#pmAiMessages{flex:1;overflow-y:auto;padding:14px;background:linear-gradient(180deg,#fffdf8,#f8f5ed)}
+.pm-ai-bubble{max-width:90%;padding:10px 12px;border-radius:14px;margin:0 0 10px;font:14px/1.65 'Hind Siliguri',sans-serif;white-space:pre-wrap;overflow-wrap:anywhere}
+.pm-ai-bubble.bot{background:#fff;border:1px solid #eee4ca;color:#292318;margin-right:auto}
+.pm-ai-bubble.user{background:#211a12;color:#f8e8bc;margin-left:auto}
+.pm-ai-product{display:grid;grid-template-columns:76px 1fr;gap:10px;background:#fff;border:1px solid #eadfc5;border-radius:13px;padding:9px;margin:8px 0}
+.pm-ai-product img{width:76px;height:76px;object-fit:cover;border-radius:9px;background:#f1ede4}
+.pm-ai-product button{border-radius:8px;padding:6px 9px;font-size:11px;font-weight:800}
+#pmAiInput{min-width:0;flex:1;border:1px solid #ded5c2;border-radius:999px;padding:10px 13px;font:14px 'Hind Siliguri',sans-serif;outline:none}
+#pmAiInput:focus{border-color:#c9a64b;box-shadow:0 0 0 3px #c9a64b22}
+@media(max-width:640px){#pmAiPanel{bottom:154px;right:10px;width:calc(100vw - 20px);height:min(66dvh,560px)}}
+</style>
 </head>
 <body class="antialiased selection:bg-roseaccent-600 selection:text-white">
 
@@ -780,6 +796,10 @@ footer .footer-brand-description .footer-brand-tagline {
 
   <!-- Floating Bottom-Right WhatsApp & Scroll-To-Top -->
   <div class="fixed right-3 bottom-20 md:bottom-6 z-30 flex flex-col items-center gap-2.5">
+
+    <button id="pmAiLauncher" type="button" onclick="pmAiToggle()" class="w-11 h-11 rounded-full shadow-lg flex items-center justify-center text-lg transition-transform hover:scale-110" title="বাংলা AI Shopping Assistant" aria-label="AI Shopping Assistant">
+      <i class="fa-solid fa-wand-magic-sparkles"></i>
+    </button>
     <a href="https://wa.me/8801707483913" target="_blank" rel="noopener noreferrer" class="w-11 h-11 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white shadow-lg flex items-center justify-center text-xl transition-transform hover:scale-110" title="Live Chat / WhatsApp">
       <i class="fa-brands fa-whatsapp"></i>
     </a>
@@ -787,6 +807,23 @@ footer .footer-brand-description .footer-brand-tagline {
       <i class="fa-solid fa-chevron-up"></i>
     </button>
   </div>
+
+
+  <section id="pmAiPanel" aria-label="AI Shopping Assistant">
+    <header class="flex items-center justify-between px-4 py-3 bg-[#17130f] text-[#f1cf70] border-b border-[#c9a64b]">
+      <div class="flex items-center gap-2"><span class="w-9 h-9 rounded-full bg-[#c9a64b] text-[#17130f] grid place-items-center"><i class="fa-solid fa-sparkles"></i></span><div><strong class="block text-sm font-bangla">প্রিয় মুহূর্ত AI</strong><span class="block text-[10px] text-[#e6cf88]">বাংলায় পণ্য খুঁজুন</span></div></div>
+      <button type="button" onclick="pmAiToggle(false)" class="w-8 h-8 rounded-full hover:bg-white/10" aria-label="বন্ধ করুন"><i class="fa-solid fa-xmark"></i></button>
+    </header>
+    <div id="pmAiMessages" aria-live="polite"><div class="pm-ai-bubble bot">আসসালামু আলাইকুম! কী ধরনের উপহার বা পণ্য খুঁজছেন? বাংলায় লিখুন অথবা মাইক্রোফোনে বলুন।</div></div>
+    <div class="border-t border-[#eee4ca] bg-white p-3">
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="pmAiListen()" class="w-10 h-10 shrink-0 rounded-full bg-[#f5ecd4] text-[#6d5018]" title="কথা বলুন" aria-label="কথা বলুন"><i class="fa-solid fa-microphone"></i></button>
+        <input id="pmAiInput" type="text" maxlength="400" placeholder="যেমন: সুন্দর LED লাইট দেখাও" onkeydown="if(event.key==='Enter')pmAiSend(false)" />
+        <button type="button" onclick="pmAiSend(false)" class="w-10 h-10 shrink-0 rounded-full bg-[#17130f] text-[#f1cf70]" title="পাঠান" aria-label="পাঠান"><i class="fa-solid fa-paper-plane"></i></button>
+      </div>
+      <p id="pmAiStatus" class="text-[10px] text-stone-500 mt-2 text-center font-bangla">ভয়েস ব্যবহারে মাইক্রোফোন অনুমতি লাগতে পারে</p>
+    </div>
+  </section>
 
   <!-- ==================== MAIN CONTENT CONTAINER ==================== -->
   <main id="mainAppView" class="min-h-screen">
@@ -2936,5 +2973,109 @@ footer .footer-brand-description .footer-brand-tagline {
       resolveImgbbLinks();
     });
   </script>
+
+<script>
+(() => {
+  const PM_AI_URL = 'https://nsgaejlsjnpjqneksatt.supabase.co/functions/v1/priyo-ai';
+  const PM_AI_KEY = 'sb_publishable_G90x4StKSUW7Vm0Dn05aBw_9ysuXrQH';
+  let pmAiMessages = [];
+  let pmAiBusy = false;
+  let pmAiRecognition = null;
+  let pmAiSpeakNext = false;
+  const pmAiEsc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  function pmAiAddBubble(text, who='bot') {
+    const box = document.getElementById('pmAiMessages');
+    const el = document.createElement('div');
+    el.className = 'pm-ai-bubble ' + who;
+    el.textContent = text;
+    box.appendChild(el);
+    box.scrollTop = box.scrollHeight;
+    return el;
+  }
+  function pmAiAddProducts(products) {
+    const box = document.getElementById('pmAiMessages');
+    (products || []).forEach(row => {
+      const p = (window.PRODUCTS || []).find(x => Number(x.id) === Number(row.id));
+      if (!p && typeof mapDatabaseProduct === 'function') {
+        try { PRODUCTS.push(mapDatabaseProduct(row)); } catch (_) {}
+      }
+      const product = p || {id:Number(row.id),title:row.title,price:Number(row.price),image:row.image_url,stock:Number(row.stock)};
+      const card = document.createElement('article');
+      card.className = 'pm-ai-product';
+      const stock = Number(row.stock || 0);
+      card.innerHTML = '<img src="' + pmAiEsc(row.image_url) + '" alt="' + pmAiEsc(row.title) + '" loading="lazy"><div class="min-w-0"><strong class="block text-xs text-stone-900 font-bangla">' + pmAiEsc(row.title) + '</strong><p class="text-sm font-extrabold text-[#98742b] mt-1">৳ ' + Number(row.price).toLocaleString('bn-BD') + '</p><p class="text-[10px] ' + (stock > 0 ? 'text-emerald-700' : 'text-rose-700') + '">' + (stock > 0 ? 'স্টকে আছে: ' + stock + ' টি' : 'OUT OF STOCK') + '</p><div class="flex gap-1 mt-2"><button type="button" class="bg-[#17130f] text-[#f1cf70]" data-pm-add="' + Number(row.id) + '" ' + (stock > 0 ? '' : 'disabled') + '>কার্টে যোগ</button><button type="button" class="border border-stone-300 text-stone-700" data-pm-view="' + Number(row.id) + '">বিস্তারিত</button></div></div>';
+      card.addEventListener('click', event => {
+        const add = event.target.closest('[data-pm-add]');
+        const view = event.target.closest('[data-pm-view]');
+        if (add && typeof addToCart === 'function') addToCart(Number(add.dataset.pmAdd), 1);
+        if (view && typeof openProductDetail === 'function') openProductDetail(Number(view.dataset.pmView));
+      });
+      box.appendChild(card);
+    });
+    box.scrollTop = box.scrollHeight;
+  }
+  window.pmAiToggle = function(force) {
+    const panel = document.getElementById('pmAiPanel');
+    const open = typeof force === 'boolean' ? force : !panel.classList.contains('pm-ai-open');
+    panel.classList.toggle('pm-ai-open', open);
+    if (open) setTimeout(() => document.getElementById('pmAiInput').focus(), 80);
+  };
+  window.pmAiListen = function() {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { document.getElementById('pmAiStatus').textContent = 'এই ব্রাউজারে ভয়েস ইনপুট সমর্থিত নয়। লিখে পাঠান।'; return; }
+    if (pmAiRecognition) { try { pmAiRecognition.stop(); } catch (_) {} }
+    pmAiRecognition = new SR();
+    pmAiRecognition.lang = 'bn-BD';
+    pmAiRecognition.interimResults = false;
+    pmAiRecognition.maxAlternatives = 1;
+    document.getElementById('pmAiStatus').textContent = 'শুনছি… এখন বাংলায় বলুন';
+    pmAiRecognition.onresult = event => {
+      const spoken = event.results[0][0].transcript;
+      document.getElementById('pmAiInput').value = spoken;
+      pmAiSpeakNext = true;
+      pmAiSend(true);
+    };
+    pmAiRecognition.onerror = () => { document.getElementById('pmAiStatus').textContent = 'ভয়েস নেওয়া যায়নি। আবার চেষ্টা করুন অথবা লিখুন।'; };
+    pmAiRecognition.onend = () => { if (!pmAiBusy) document.getElementById('pmAiStatus').textContent = 'বাংলায় লিখুন অথবা মাইক্রোফোনে বলুন'; };
+    try { pmAiRecognition.start(); } catch (_) { document.getElementById('pmAiStatus').textContent = 'মাইক্রোফোন চালু করা যায়নি।'; }
+  };
+  window.pmAiSend = async function(fromVoice=false) {
+    if (pmAiBusy) return;
+    const input = document.getElementById('pmAiInput');
+    const message = input.value.trim();
+    if (!message) return;
+    input.value = '';
+    pmAiAddBubble(message, 'user');
+    pmAiMessages.push({role:'user',content:message});
+    pmAiMessages = pmAiMessages.slice(-8);
+    pmAiBusy = true;
+    document.getElementById('pmAiStatus').textContent = 'আপনার জন্য পণ্য খুঁজছি…';
+    const wait = pmAiAddBubble('একটু অপেক্ষা করুন, পণ্য খুঁজছি…');
+    try {
+      const response = await fetch(PM_AI_URL, {
+        method:'POST',
+        headers:{'Content-Type':'application/json','apikey':PM_AI_KEY,'Authorization':'Bearer '+PM_AI_KEY},
+        body:JSON.stringify({messages:pmAiMessages,speak:!!fromVoice})
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'AI সেবা এখন পাওয়া যাচ্ছে না।');
+      wait.remove();
+      pmAiAddBubble(data.reply || 'দুঃখিত, উত্তর তৈরি করা যায়নি।');
+      if (Array.isArray(data.products) && data.products.length) pmAiAddProducts(data.products);
+      pmAiMessages.push({role:'assistant',content:(data.reply || '') + (data.products || []).map(p => ' পণ্য: '+p.title+' দাম '+p.price+' টাকা').join('।')});
+      pmAiMessages = pmAiMessages.slice(-8);
+      if (data.audio) {
+        const audio = new Audio('data:audio/mpeg;base64,' + data.audio);
+        audio.play().catch(() => { document.getElementById('pmAiStatus').textContent = 'উত্তর তৈরি হয়েছে; শব্দ চালাতে ব্রাউজারে অনুমতি দিন।'; });
+      }
+      document.getElementById('pmAiStatus').textContent = 'আরও কিছু জানতে চাইলে বলুন বা লিখুন';
+    } catch (error) {
+      wait.remove();
+      pmAiAddBubble(error.message || 'সংযোগে সমস্যা হয়েছে। পরে আবার চেষ্টা করুন।');
+      document.getElementById('pmAiStatus').textContent = 'AI সংযোগ যাচাই করুন';
+    } finally { pmAiBusy = false; }
+  };
+})();
+</script>
 </body>
 </html>
