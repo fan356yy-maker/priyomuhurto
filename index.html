@@ -1640,12 +1640,6 @@ footer .footer-brand-description .footer-brand-tagline {
     }
 
     // ==================== 3. IMGBB SMART RESOLVER & FALLBACK ====================
-    function handleImgbbFallback(imgEl) {
-      if (!imgEl || imgEl.dataset.fallbackTried === 'true') return;
-      imgEl.dataset.fallbackTried = 'true';
-      imgEl.src = 'https://placehold.co/240x80/000000/D4AF37?text=Priyo+Muhurto';
-    }
-
     async function resolveImgbbLinks() {
       const imgs = document.querySelectorAll('img[data-ibb]');
       for (const img of imgs) {
@@ -2931,12 +2925,6 @@ footer .footer-brand-description .footer-brand-tagline {
 
     function closeAccountModal() {
       document.getElementById('accountModal').classList.add('hidden');
-    }
-
-    function clearSavedOrders() {
-      savedOrders = [];
-      saveState();
-      showToast("এই ব্রাউজারের পুরোনো লোকাল অর্ডার হিস্ট্রি মুছে ফেলা হয়েছে");
     }
 
     // ==================== 12. INITIALIZE ON PAGE LOAD ====================
