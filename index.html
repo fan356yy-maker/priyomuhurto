@@ -2984,11 +2984,11 @@ footer .footer-brand-description .footer-brand-tagline {
 (() => {
  let busy=false;
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- const bn=/[\\u0980-\\u09FF]/;
+ const bn=/[\u0980-\u09FF]/;
  const isBangla=q=>bn.test(q);
  const normalize=s=>String(s??'').toLocaleLowerCase().normalize('NFKC')
    .replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d))
-   .replace(/[^\\p{L}\\p{N}]+/gu,' ').trim();
+   .replace(/[^\p{L}\p{N}]+/gu,' ').trim();
  const aliases=[
   ['face wash','facewash','ফেসওয়াশ','ফেস ওয়াশ','ফেসওয়াশ','মুখ ধোয়ার ফেসওয়াশ','facial cleanser','cleanser'],
   ['sunscreen','sun screen','সানস্ক্রিন','সান স্ক্রিন'],
@@ -3014,7 +3014,7 @@ footer .footer-brand-description .footer-brand-tagline {
   return [...out].filter(Boolean);
  };
  function bubble(t,w='bot'){const b=document.getElementById('pmAiMessages'),e=document.createElement('div');e.className='pm-ai-bubble '+w;e.textContent=t;b.appendChild(e);b.scrollTop=b.scrollHeight;}
- function tokenize(s){return normalize(s).split(/\\s+/).filter(w=>w.length>1&&!['দেখাও','দেখান','চাই','কিনব','আছে','কোন','একটা','আমাকে','দাম','কত','পণ্য','প্রোডাক্ট','দিবে','দিবেন','please','show','me','do','you','have','the','is','there','any','price','cost','want','need','find','search','for','available'].includes(w));}
+ function tokenize(s){return normalize(s).split(/\s+/).filter(w=>w.length>1&&!['দেখাও','দেখান','চাই','কিনব','আছে','কোন','একটা','আমাকে','দাম','কত','পণ্য','প্রোডাক্ট','দিবে','দিবেন','please','show','me','do','you','have','the','is','there','any','price','cost','want','need','find','search','for','available'].includes(w));}
  function findProducts(q){
   const all=typeof window.getPmAiProducts==='function'?window.getPmAiProducts():[];
   const words=tokenize(q); if(!words.length)return [];
