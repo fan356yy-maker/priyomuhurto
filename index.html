@@ -1467,7 +1467,7 @@ footer .footer-brand-description .footer-brand-tagline {
 
   <!-- ==================== FOOTER ==================== -->
   <footer class="bg-[#090D16] text-slate-300 mt-10 border-t border-gold-500/20">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-10 grid grid-cols-1 md:grid-cols-3 gap-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-7 grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10">
       <!-- Brand Info -->
       <div class="space-y-3">
         <div class="logo-obsidian-frame">
@@ -1476,53 +1476,29 @@ footer .footer-brand-description .footer-brand-tagline {
         <p class="footer-brand-description font-bangla">
           <span class="footer-brand-name">প্রিয় মুহূর্ত (Priyo Muhurto)</span> — ঝিনাইদহ ও সারাদেশের বিশ্বস্ত কাস্টমাইজড গিফট এবং হোম ডেকোর শপ। <span class="footer-brand-tagline">আপনার প্রিয় স্মৃতিগুলোকে ফ্রেমবন্দি করুন ভালোবাসায়।</span>
         </p>
+      </div>
+
+      <!-- Customer Care & Contact -->
+      <div class="space-y-3 md:pt-1">
+        <h3 class="text-sm font-extrabold text-white uppercase tracking-wider mb-3">Customer Care</h3>
         <div class="space-y-1.5 text-xs">
           <p class="flex items-center gap-2 text-slate-300">
-            <i class="fa-solid fa-location-dot text-gold-400"></i> ঝিনাইদহ, বাংলাদেশ (Jhenaidah, Bangladesh)
+            <i class="fa-solid fa-location-dot text-gold-400"></i>
+            <span>ঝিনাইদহ, গোয়ালপাড়া বাজার, বাংলাদেশ</span>
           </p>
           <p class="flex items-center gap-2 text-slate-300">
-            <i class="fa-solid fa-phone text-gold-400"></i> +880 1707-483913
+            <i class="fa-solid fa-phone text-gold-400"></i>
+            <a href="tel:+8801707483913" class="hover:text-gold-600 transition">+880 1707-483913</a>
           </p>
           <p class="flex items-center gap-2 text-slate-300">
-            <i class="fa-solid fa-envelope text-gold-400"></i> priyomuhurto@gmail.com
+            <i class="fa-solid fa-envelope text-gold-400"></i>
+            <a href="mailto:priyomuhurto@gmail.com" class="hover:text-gold-600 transition">priyomuhurto@gmail.com</a>
+          </p>
+          <p class="flex items-center gap-2 text-slate-300">
+            <i class="fa-brands fa-whatsapp text-gold-400"></i>
+            <a href="https://wa.me/8801707483913" target="_blank" rel="noopener noreferrer" class="hover:text-gold-600 transition">WhatsApp Support</a>
           </p>
         </div>
-      </div>
-
-      <!-- Quick Links -->
-      <div>
-        <h3 class="text-sm font-extrabold text-white uppercase tracking-wider mb-3">Quick Categories</h3>
-        <ul class="space-y-2 text-xs text-slate-400">
-          <li><button onclick="filterByCategory('Photo Frames'); showStorefront();" class="hover:text-gold-400 transition">Custom Photo Frames</button></li>
-          <li><button onclick="filterByCategory('Magic Mirrors'); showStorefront();" class="hover:text-gold-400 transition">LED Love Magic Mirrors</button></li>
-          <li><button onclick="filterByCategory('Chocolate Boxes'); showStorefront();" class="hover:text-gold-400 transition">Photo Chocolate Gift Boxes</button></li>
-          <li><button onclick="filterByCategory('Table Decor'); showStorefront();" class="hover:text-gold-400 transition">Wooden & LED Table Decor</button></li>
-          <li><button onclick="filterByCategory('Electrical Items'); showStorefront();" class="hover:text-gold-400 transition">ইলেকট্রিক আইটেম</button></li>
-          <li><button onclick="filterByCategory('Cosmetics'); showStorefront();" class="hover:text-gold-400 transition">কসমেটিকস</button></li>
-          <li><button onclick="filterByCategory('Beauty & Makeup'); showStorefront();" class="hover:text-gold-400 transition">বিউটি ও মেকআপ</button></li>
-          <li><button onclick="filterByCategory('Skin Care'); showStorefront();" class="hover:text-gold-400 transition">স্কিন কেয়ার</button></li>
-          <li><button onclick="filterByCategory('Hair Care'); showStorefront();" class="hover:text-gold-400 transition">হেয়ার কেয়ার</button></li>
-          <li><button onclick="filterByCategory('Body Care'); showStorefront();" class="hover:text-gold-400 transition">বডি কেয়ার</button></li>
-          <li><button onclick="filterByCategory('Personal Care'); showStorefront();" class="hover:text-gold-400 transition">পার্সোনাল কেয়ার</button></li>
-          <li><button onclick="filterByCategory('Perfume & Fragrance'); showStorefront();" class="hover:text-gold-400 transition">পারফিউম ও ফ্র্যাগরেন্স</button></li>
-          <li><button onclick="filterByCategory('Beauty Tools'); showStorefront();" class="hover:text-gold-400 transition">বিউটি টুলস</button></li>
-          <li><button onclick="filterByCategory('Fashion Accessories'); showStorefront();" class="hover:text-gold-400 transition">ফ্যাশন এক্সেসরিজ</button></li>
-          <li><button onclick="filterByCategory('Jewellery'); showStorefront();" class="hover:text-gold-400 transition">জুয়েলারি</button></li>
-          <li><button onclick="filterByCategory('Mobile & Electronics'); showStorefront();" class="hover:text-gold-400 transition">মোবাইল ও ইলেকট্রনিক্স</button></li>
-          <li><button onclick="filterByCategory('Home & Kitchen'); showStorefront();" class="hover:text-gold-400 transition">হোম ও কিচেন</button></li>
-          <li><button onclick="filterByCategory('Baby & Kids'); showStorefront();" class="hover:text-gold-400 transition">বেবি ও কিডস</button></li>
-          <li><button onclick="filterByCategory('Gift Items'); showStorefront();" class="hover:text-gold-400 transition">গিফট আইটেম</button></li>
-        </ul>
-      </div>
-
-      <!-- Customer Service -->
-      <div>
-        <h3 class="text-sm font-extrabold text-white uppercase tracking-wider mb-3">Customer Care</h3>
-        <ul class="space-y-2 text-xs text-slate-400">
-          <li><button onclick="openAccountModal('orders')" class="hover:text-gold-400 transition">My Orders & Admin Panel</button></li>
-          <li><a href="https://wa.me/8801707483913" target="_blank" rel="noopener noreferrer" class="hover:text-gold-400 transition">Send Custom Photo on WhatsApp</a></li>
-          <li><span class="text-slate-500">Delivery: Jhenaidah ৳60 | Nationwide ৳120</span></li>
-        </ul>
       </div>
     </div>
 
