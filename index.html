@@ -1825,7 +1825,7 @@ footer > div:last-child { background:rgba(0,0,0,.18); color:#b9aa8e !important; 
             <button id="customerAuthButton" type="submit" class="w-full h-12 rounded-xl bg-[#0a0a0a] hover:bg-black text-[#e6cf88] font-extrabold text-sm border border-[#c9a64b] transition">Sign In</button>
           </form>
           <div class="mt-4 text-center space-y-3">
-            <button id="customerAuthSwitch" type="button" onclick="toggleCustomerAuthMode()" class="text-xs font-bold text-[#8a6b20] underline">নতুন অ্যাকাউন্ট খুলুন</button>
+            <button id="customerAuthSwitch" type="button" onclick="return window.toggleCustomerAuthMode(event)" class="text-xs font-bold text-[#8a6b20] underline">নতুন অ্যাকাউন্ট খুলুন</button>
             <p><button onclick="showAdminLogin()" class="text-[11px] text-stone-500 hover:text-stone-900 underline">Store Admin? Admin Login</button></p>
           </div>
         </div>
@@ -2982,25 +2982,39 @@ footer > div:last-child { background:rgba(0,0,0,.18); color:#b9aa8e !important; 
       }
     }
 
-    function toggleCustomerAuthMode() {
+    // Keep the customer login/signup switch explicitly available to inline HTML handlers.
+    window.toggleCustomerAuthMode = function(event) {
+      if (event) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+      const get = id => document.getElementById(id);
+      const requiredIds = ['customerIdentifierField','customerEmail','customerOtpField','customerOtp','customerAuthSwitch','customerPassword','customerAuthTitle','customerAuthSubtitle','customerNameField','customerFullName','customerAuthButton'];
+      const missing = requiredIds.filter(id => !get(id));
+      if (missing.length) {
+        console.error('Customer registration form is missing elements:', missing);
+        showCustomerAuth('রেজিস্ট্রেশন ফর্ম লোড হয়নি। পেজটি Refresh করে আবার চেষ্টা করুন।', true);
+        return false;
+      }
       customerAuthMode = customerAuthMode === 'login' ? 'signup' : 'login';
       const signup = customerAuthMode === 'signup';
       pendingCustomerPhone = null;
-      document.getElementById('customerIdentifierField').classList.remove('hidden');
-      document.getElementById('customerEmail').required = true;
-      document.getElementById('customerOtpField').classList.add('hidden');
-      document.getElementById('customerOtp').required = false;
-      document.getElementById('customerAuthSwitch').classList.remove('hidden');
-      document.getElementById('customerPassword').parentElement.classList.remove('hidden');
-      document.getElementById('customerPassword').required = true;
-      document.getElementById('customerAuthTitle').textContent = signup ? 'Create Your Account' : 'Login to Your Account';
-      document.getElementById('customerAuthSubtitle').textContent = signup ? 'ইমেইল অথবা ফোন নম্বর দিয়ে অ্যাকাউন্ট খুলুন' : 'ইমেইল অথবা ফোন নম্বর দিয়ে লগইন করুন';
-      document.getElementById('customerNameField').classList.toggle('hidden', !signup);
-      document.getElementById('customerFullName').required = signup;
-      document.getElementById('customerAuthButton').textContent = signup ? 'Create Account' : 'Sign In';
-      document.getElementById('customerAuthSwitch').textContent = signup ? 'আগে থেকেই অ্যাকাউন্ট আছে? Login করুন' : 'নতুন অ্যাকাউন্ট খুলুন';
+      get('customerIdentifierField').classList.remove('hidden');
+      get('customerEmail').required = true;
+      get('customerOtpField').classList.add('hidden');
+      get('customerOtp').required = false;
+      get('customerAuthSwitch').classList.remove('hidden');
+      get('customerPassword').parentElement?.classList.remove('hidden');
+      get('customerPassword').required = true;
+      get('customerAuthTitle').textContent = signup ? 'Create Your Account' : 'Login to Your Account';
+      get('customerAuthSubtitle').textContent = signup ? 'ইমেইল অথবা ফোন নম্বর দিয়ে অ্যাকাউন্ট খুলুন' : 'ইমেইল অথবা ফোন নম্বর দিয়ে লগইন করুন';
+      get('customerNameField').classList.toggle('hidden', !signup);
+      get('customerFullName').required = signup;
+      get('customerAuthButton').textContent = signup ? 'Create Account' : 'Sign In';
+      get('customerAuthSwitch').textContent = signup ? 'আগে থেকেই অ্যাকাউন্ট আছে? Login করুন' : 'নতুন অ্যাকাউন্ট খুলুন';
       showCustomerAuth();
-    }
+      return false;
+    };
 
     function showAdminLogin(message = '') {
       showOnlyAccountView('adminLoginView');
