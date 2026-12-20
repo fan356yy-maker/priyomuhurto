@@ -910,6 +910,56 @@ footer .footer-brand-description .footer-brand-tagline {
   }
 </style>
 
+  <style id="pm-trust-cards-extra-compact-v4">
+    /* Smaller, balanced service highlights; keep delivery pricing on one line */
+    .pm-trust-section { padding-top: .55rem !important; padding-bottom: .65rem !important; }
+    .pm-trust-grid { gap: .42rem !important; }
+    .pm-trust-card {
+      min-height: 58px !important;
+      padding: .4rem .52rem !important;
+      gap: .42rem !important;
+      border-radius: 11px !important;
+    }
+    .pm-trust-card > div:first-child {
+      width: 27px !important; height: 27px !important;
+      min-width: 27px !important; border-radius: 8px !important;
+      font-size: .7rem !important;
+    }
+    .pm-trust-card > div:last-child { min-width: 0 !important; }
+    .pm-trust-title {
+      font-size: .68rem !important;
+      line-height: 1.22 !important;
+      margin: 0 !important;
+    }
+    .pm-trust-copy {
+      font-size: .57rem !important;
+      line-height: 1.25 !important;
+      font-weight: 500 !important;
+    }
+    .pm-trust-card .pm-delivery-price {
+      flex-wrap: nowrap !important;
+      gap: .1rem !important;
+      white-space: nowrap !important;
+      font-size: .57rem !important;
+      line-height: 1.2 !important;
+      margin-top: .08rem !important;
+    }
+    .pm-trust-card .pm-delivery-price strong {
+      font-size: .61rem !important;
+      padding: 0 .15rem !important;
+      border-radius: 4px !important;
+    }
+    @media (max-width: 640px) {
+      .pm-trust-grid { gap: .35rem !important; }
+      .pm-trust-card { min-height: 54px !important; padding: .35rem .4rem !important; gap: .32rem !important; }
+      .pm-trust-card > div:first-child { width: 25px !important; height: 25px !important; min-width: 25px !important; }
+      .pm-trust-title { font-size: .63rem !important; }
+      .pm-trust-copy { font-size: .53rem !important; }
+      .pm-trust-card .pm-delivery-price { font-size: .51rem !important; gap: .08rem !important; }
+      .pm-trust-card .pm-delivery-price strong { font-size: .55rem !important; padding: 0 .12rem !important; }
+    }
+  </style>
+
 </head>
 <body class="antialiased selection:bg-roseaccent-600 selection:text-white">
 
