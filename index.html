@@ -3109,18 +3109,10 @@ footer > div:last-child { background:rgba(0,0,0,.18); color:#b9aa8e !important; 
             button.textContent = 'Verify OTP';
             showCustomerAuth('আপনার নম্বরে SMS OTP পাঠানো হয়েছে। কোডটি লিখে Verify করুন।');
           } else if (emailMode) {
-            // With Supabase Confirm Email disabled, signUp should normally return a session.
-            // Fall back to password sign-in in case the SDK response has no session.
-            const { data: loginData, error: loginError } = await supabaseClient.auth.signInWithPassword({
-              email: normalizedIdentifier.toLowerCase(),
-              password
-            });
-            if (loginError) {
-              throw new Error('অ্যাকাউন্ট তৈরি হয়েছে, কিন্তু Login সম্পন্ন হয়নি। Supabase-এর Confirm Email OFF আছে কি না যাচাই করুন, তারপর একই Gmail ও Password দিয়ে Login করুন।');
-            }
+            // No session means Supabase is still requiring email confirmation.
+            // Do not attempt password login: Supabase rejects unconfirmed users.
             document.getElementById('customerPassword').value = '';
-            showCustomerDashboard(loginData.user);
-            showCustomerAuth();
+            showCustomerAuth('অ্যাকাউন্ট তৈরি হয়েছে, কিন্তু Supabase এখনো Gmail confirmation চাইছে। Supabase Dashboard → Authentication → Providers → Email থেকে Confirm Email OFF করে Save করুন। এরপর নতুন করে Registration করুন।', true);
           } else {
           if (emailMode) {
             ({ data, error } = await supabaseClient.auth.signInWithPassword({ email: normalizedIdentifier.toLowerCase(), password }));
