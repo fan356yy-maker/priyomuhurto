@@ -1833,7 +1833,8 @@ footer > div:last-child { background:rgba(0,0,0,.18); color:#b9aa8e !important; 
         <div id="customerDashboardView" class="hidden space-y-5">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div><p class="text-xs text-stone-500">Logged in as</p><p id="customerSignedInEmail" class="text-sm font-extrabold text-stone-900"></p></div>
-            <div class="flex gap-2">
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="openCustomerRegistration()" class="px-3 py-2 rounded-lg bg-[#111] text-[#e6cf88] text-xs font-bold border border-[#c9a64b]"><i class="fa-solid fa-user-plus mr-1"></i>Create Account</button>
               <button onclick="loadCustomerOrders()" class="px-3 py-2 rounded-lg border border-stone-300 text-xs font-bold hover:bg-stone-100"><i class="fa-solid fa-rotate mr-1"></i>Refresh</button>
               <button onclick="handleCustomerSignOut()" class="px-3 py-2 rounded-lg bg-[#111] text-[#e6cf88] text-xs font-bold border border-[#c9a64b]"><i class="fa-solid fa-arrow-right-from-bracket mr-1"></i>Sign Out</button>
             </div>
@@ -3037,6 +3038,38 @@ footer > div:last-child { background:rgba(0,0,0,.18); color:#b9aa8e !important; 
       document.getElementById('customerSignedInEmail').textContent = user.email || user.phone || 'Customer';
       loadCustomerOrders();
     }
+
+    // Explicit registration route, including for visitors who already have a saved session.
+    function openCustomerRegistration() {
+      document.getElementById('accountModal').classList.remove('hidden');
+      customerAuthMode = 'signup';
+      pendingCustomerPhone = null;
+      const fields = {
+        customerAuthTitle: 'Create Your Account',
+        customerAuthSubtitle: 'ইমেইল অথবা ফোন নম্বর দিয়ে অ্যাকাউন্ট খুলুন',
+        customerAuthButton: 'Create Account',
+        customerAuthSwitch: 'আগে থেকেই অ্যাকাউন্ট আছে? Login করুন'
+      };
+      Object.entries(fields).forEach(([id, value]) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = value;
+      });
+      document.getElementById('customerIdentifierField')?.classList.remove('hidden');
+      document.getElementById('customerEmail').required = true;
+      document.getElementById('customerOtpField')?.classList.add('hidden');
+      document.getElementById('customerOtp').required = false;
+      document.getElementById('customerAuthSwitch')?.classList.remove('hidden');
+      document.getElementById('customerPassword').parentElement?.classList.remove('hidden');
+      document.getElementById('customerPassword').required = true;
+      document.getElementById('customerNameField')?.classList.remove('hidden');
+      document.getElementById('customerFullName').required = true;
+      document.getElementById('customerEmail').value = '';
+      document.getElementById('customerFullName').value = '';
+      document.getElementById('customerPassword').value = '';
+      showCustomerAuth();
+      document.getElementById('customerFullName')?.focus();
+    }
+    window.openCustomerRegistration = openCustomerRegistration;
 
     async function openAccountModal() {
       document.getElementById('accountModal').classList.remove('hidden');
