@@ -706,6 +706,62 @@ footer .footer-brand-description .footer-brand-tagline {
   }
 }
 
+/* Premium luxury footer refresh */
+footer {
+  position:relative;
+  overflow:hidden;
+  background:radial-gradient(ellipse at 12% 0%,rgba(190,151,75,.16),transparent 38%),linear-gradient(135deg,#17130f 0%,#211b13 52%,#12100d 100%) !important;
+  color:#eadfc8 !important;
+  border-top:1px solid rgba(211,174,99,.55) !important;
+  box-shadow:0 -12px 38px rgba(38,28,12,.08);
+}
+footer:before {
+  content:"";
+  display:block;
+  height:3px;
+  background:linear-gradient(90deg,transparent,#b9934d 18%,#f0d99e 50%,#b9934d 82%,transparent);
+}
+footer h3, footer .footer-social-title { color:#e8ca85 !important; letter-spacing:.12em; }
+footer a, footer p, footer li, footer .text-slate-400, footer .text-slate-500 { color:#d8cbb2 !important; }
+footer a:hover { color:#f4d58f !important; }
+footer .footer-brand-description {
+  background:linear-gradient(135deg,rgba(255,248,229,.10),rgba(255,248,229,.035)) !important;
+  border:1px solid rgba(211,174,99,.48) !important;
+  border-left:3px solid #c49a4b !important;
+  box-shadow:0 12px 28px rgba(0,0,0,.2) !important;
+  color:#eee2c9 !important;
+}
+footer .footer-brand-description .footer-brand-name { color:#f0d18b !important; }
+footer .footer-brand-description .footer-brand-tagline { color:#e6d5b4 !important; }
+footer div[class*="space-y-1.5"] > p {
+  background:rgba(255,248,229,.055) !important;
+  border:1px solid rgba(211,174,99,.25) !important;
+  color:#eadfc8 !important;
+  border-radius:12px !important;
+  padding:10px 13px !important;
+  box-shadow:inset 0 1px rgba(255,255,255,.035);
+}
+footer div[class*="space-y-1.5"] > p i { color:#d6ad5f !important; }
+footer .footer-social-wrap { margin-top:17px; }
+footer .footer-social-title { font-size:11px; font-weight:800; text-transform:uppercase; margin-bottom:10px; }
+footer .footer-social-links { display:flex; flex-wrap:wrap; gap:9px; }
+footer .footer-social-links a {
+  display:inline-flex; align-items:center; gap:8px; padding:9px 13px;
+  border:1px solid rgba(211,174,99,.35); border-radius:999px;
+  background:linear-gradient(135deg,rgba(255,255,255,.09),rgba(255,255,255,.025));
+  color:#f0dfbd !important; font-size:12px; font-weight:700;
+  box-shadow:0 5px 14px rgba(0,0,0,.14); transition:all .2s ease;
+}
+footer .footer-social-links a i { color:#e2bd70; font-size:14px; }
+footer .footer-social-links a:hover { transform:translateY(-2px); border-color:#d9b66c; background:rgba(205,164,83,.16); }
+footer .footer-social-note { margin-top:9px; font-size:11px; color:#b9aa8e !important; }
+footer .border-slate-800 { border-color:rgba(211,174,99,.22) !important; }
+footer > div:last-child { background:rgba(0,0,0,.18); color:#b9aa8e !important; }
+@media(max-width:640px) {
+  footer .footer-social-links { gap:7px; }
+  footer .footer-social-links a { padding:8px 11px; font-size:11px; }
+}
+
 </style>
   <meta name="description" content="প্রিয় মুহূর্ত — কাস্টমাইজড ফটো ফ্রেম, LED ম্যাজিক মিরর ও প্রিমিয়াম গিফট বক্স। ঝিনাইদহসহ সারাদেশে হোম ডেলিভারি।" />
   <meta name="theme-color" content="#080808" />
@@ -1476,6 +1532,15 @@ footer .footer-brand-description .footer-brand-tagline {
         <p class="footer-brand-description font-bangla">
           <span class="footer-brand-name">প্রিয় মুহূর্ত (Priyo Muhurto)</span> — ঝিনাইদহ ও সারাদেশের বিশ্বস্ত কাস্টমাইজড গিফট এবং হোম ডেকোর শপ। <span class="footer-brand-tagline">আপনার প্রিয় স্মৃতিগুলোকে ফ্রেমবন্দি করুন ভালোবাসায়।</span>
         </p>
+        <div class="footer-social-wrap">
+          <h3 class="footer-social-title">Follow Our Journey</h3>
+          <div class="footer-social-links">
+            <a href="https://www.facebook.com/yourpage" target="_blank" rel="noopener noreferrer" aria-label="Facebook" title="Facebook (demo link)"><i class="fa-brands fa-facebook-f"></i><span>Facebook</span></a>
+            <a href="https://www.instagram.com/yourusername/" target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram (demo link)"><i class="fa-brands fa-instagram"></i><span>Instagram</span></a>
+            <a href="https://www.tiktok.com/@yourusername" target="_blank" rel="noopener noreferrer" aria-label="TikTok" title="TikTok (demo link)"><i class="fa-brands fa-tiktok"></i><span>TikTok</span></a>
+          </div>
+          <p class="footer-social-note">Connect with us for new arrivals, gift ideas & special updates.</p>
+        </div>
       </div>
 
       <!-- Customer Care & Contact -->
