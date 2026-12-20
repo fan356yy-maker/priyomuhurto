@@ -3040,20 +3040,22 @@ footer > div:last-child { background:rgba(0,0,0,.18); color:#b9aa8e !important; 
 
     async function openAccountModal() {
       document.getElementById('accountModal').classList.remove('hidden');
-      customerAuthMode = 'login';
-      document.getElementById('customerAuthTitle').textContent = 'Login to Your Account';
-      document.getElementById('customerAuthSubtitle').textContent = 'নিজের অর্ডার দেখতে লগইন করুন অথবা নতুন অ্যাকাউন্ট খুলুন';
+      // Open directly in sign-up mode so the registration form is immediately visible.
+      customerAuthMode = 'signup';
       pendingCustomerPhone = null;
+      document.getElementById('customerAuthTitle').textContent = 'Create Your Account';
+      document.getElementById('customerAuthSubtitle').textContent = 'ইমেইল অথবা ফোন নম্বর দিয়ে অ্যাকাউন্ট খুলুন';
       document.getElementById('customerIdentifierField').classList.remove('hidden');
       document.getElementById('customerEmail').required = true;
       document.getElementById('customerOtpField').classList.add('hidden');
       document.getElementById('customerOtp').required = false;
       document.getElementById('customerAuthSwitch').classList.remove('hidden');
       document.getElementById('customerPassword').parentElement.classList.remove('hidden');
-      document.getElementById('customerNameField').classList.add('hidden');
-      document.getElementById('customerFullName').required = false;
-      document.getElementById('customerAuthButton').textContent = 'Sign In';
-      document.getElementById('customerAuthSwitch').textContent = 'নতুন অ্যাকাউন্ট খুলুন';
+      document.getElementById('customerPassword').required = true;
+      document.getElementById('customerNameField').classList.remove('hidden');
+      document.getElementById('customerFullName').required = true;
+      document.getElementById('customerAuthButton').textContent = 'Create Account';
+      document.getElementById('customerAuthSwitch').textContent = 'আগে থেকেই অ্যাকাউন্ট আছে? Login করুন';
       try {
         const { data, error } = await supabaseClient.auth.getSession();
         if (error) throw error;
