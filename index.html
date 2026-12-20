@@ -83,7 +83,7 @@
     .pm-lucky-overlay.pm-lucky-open{display:block}
     .pm-lucky-shortcut{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#f7df9a,#b88a2d);color:#241807;border:2px solid #fff0c2;box-shadow:0 4px 14px #0005;font-size:17px;transition:transform .2s}
     .pm-lucky-shortcut:hover{transform:scale(1.08)}
-    .pm-lucky-wheel{width:min(78vw,310px);aspect-ratio:1;border-radius:50%;position:relative;margin:1rem auto;background:conic-gradient(#d4af37 0deg 72deg,#211a11 72deg 144deg,#d4af37 144deg 216deg,#211a11 216deg 288deg,#d4af37 288deg 360deg);border:8px solid #f0d58b;box-shadow:0 0 0 5px #5d461b,0 12px 28px #0008;transition:transform 4.2s cubic-bezier(.12,.72,.12,1);overflow:hidden}
+    .pm-lucky-wheel{width:min(78vw,310px);aspect-ratio:1;border-radius:50%;position:relative;margin:1rem auto;background:conic-gradient(from -1deg,#d4af37 0deg 70deg,#f8e8b5 70deg 72deg,#211a11 72deg 142deg,#f8e8b5 142deg 144deg,#d4af37 144deg 214deg,#f8e8b5 214deg 216deg,#211a11 216deg 286deg,#f8e8b5 286deg 288deg,#d4af37 288deg 358deg,#f8e8b5 358deg 360deg);border:8px solid #f0d58b;box-shadow:0 0 0 5px #5d461b,0 12px 28px #0008;transition:transform 4.2s cubic-bezier(.12,.72,.12,1);overflow:hidden}
     .pm-lucky-wheel:after{content:"";position:absolute;inset:12px;border:1px solid #f8e8b5;border-radius:50%;pointer-events:none}
     .pm-lucky-wheel-label{position:absolute;left:50%;top:50%;width:50%;height:2rem;margin-top:-1rem;transform-origin:0 50%;display:flex;align-items:center;padding-left:1.35rem;font-size:clamp(.68rem,2.5vw,.85rem);font-weight:800;color:#21170a;white-space:nowrap}
     .pm-lucky-wheel-label:nth-child(even){color:#f9e9b7}
@@ -3380,11 +3380,30 @@ footer > div:last-child { background:rgba(0,0,0,.18); color:#b9aa8e !important; 
 </script>
 
 <script>
-window.pmLuckyToggle = function(force) {
+window.pmLuckyToggle = async function(force) {
   const panel=document.getElementById("pmLuckySection");
   const overlay=document.getElementById("pmLuckyOverlay");
   if(!panel||!overlay)return;
   const open=typeof force==="boolean"?force:!panel.classList.contains("pm-lucky-open");
+  if(open) {
+    try {
+      const {data:{session},error}=await supabaseClient.auth.getSession();
+      if(error) throw error;
+      if(!session?.user || session.user.app_metadata?.role==="admin") {
+        window.pmLuckyPendingOpen=true;
+        if(typeof openAccountModal==="function") await openAccountModal();
+        const msg=document.getElementById("customerAuthMessage");
+        if(msg){msg.textContent="Lucky Spin করতে Customer account-এ Login করুন অথবা নতুন অ্যাকাউন্ট খুলুন।";msg.className="text-xs rounded-lg p-3 bg-amber-50 text-amber-800 border border-amber-200";}
+        return;
+      }
+      window.pmLuckyPendingOpen=false;
+      await window.pmLuckyCheckEligibility(session.user.id);
+    } catch(error) {
+      console.error("Lucky Spin access check failed:",error);
+      alert("অ্যাকাউন্ট যাচাই করা যায়নি। আবার চেষ্টা করুন।");
+      return;
+    }
+  }
   panel.classList.toggle("pm-lucky-open",open);
   overlay.classList.toggle("pm-lucky-open",open);
 };
@@ -3404,30 +3423,68 @@ window.pmLuckyToggle = function(force) {
   ];
   let spinning = false;
   let rotation = 0;
-  spinBtn.addEventListener('click', () => {
-    if (spinning) return;
+  let spinConsumed = false;
+  window.pmLuckyCheckEligibility = async function(userId) {
+    const {data,error}=await supabaseClient.from('lucky_spin_entries').select('user_id').eq('user_id',userId).maybeSingle();
+    if(error) throw error;
+    spinConsumed=!!data;
+    spinBtn.disabled=spinConsumed;
+    result.textContent=spinConsumed?'এই অ্যাকাউন্ট থেকে ইতিমধ্যে Spin করা হয়েছে। প্রতিটি অ্যাকাউন্টে একবারই সুযোগ।':'আপনার ভাগ্য পরীক্ষা করতে Spin করুন!';
+    if(spinConsumed) whatsapp.classList.add('hidden');
+  };
+  spinBtn.addEventListener('click', async () => {
+    if (spinning || spinConsumed) return;
     spinning = true;
     spinBtn.disabled = true;
     whatsapp.classList.add('hidden');
-    result.textContent = 'চাকা ঘুরছে... শুভকামনা!';
-    const prizeIndex = Math.floor(Math.random() * prizes.length);
-    const prize = prizes[prizeIndex];
-    const jitter = (Math.random() - .5) * 34;
-    const target = 360 * 6 + (360 - prize.angle + jitter);
-    rotation += target;
-    wheel.style.transform = 'rotate(' + rotation + 'deg)';
-    window.setTimeout(() => {
-      spinning = false;
-      spinBtn.disabled = false;
-      if (prize.amount === null) {
-        result.textContent = '😄 এবার হয়নি! আবার চেষ্টা করুন।';
+    result.textContent = 'অ্যাকাউন্ট যাচাই হচ্ছে...';
+    try {
+      const {data:{session},error:sessionError}=await supabaseClient.auth.getSession();
+      if(sessionError) throw sessionError;
+      if(!session?.user || session.user.app_metadata?.role==="admin") {
+        spinning=false;
+        await window.pmLuckyToggle(false);
+        window.pmLuckyPendingOpen=true;
+        if(typeof openAccountModal==="function") await openAccountModal();
+        const msg=document.getElementById("customerAuthMessage");
+        if(msg){msg.textContent="Spin করতে Customer account-এ Login করুন অথবা নতুন অ্যাকাউন্ট খুলুন।";msg.className="text-xs rounded-lg p-3 bg-amber-50 text-amber-800 border border-amber-200";}
         return;
       }
-      const message = 'আসসালামু আলাইকুম, আমি প্রিয় মুহূর্তে ' + prize.label + ' পেয়েছি। কুপনটি গ্রহণ করতে চাই।';
-      result.textContent = '🎉 অভিনন্দন! আপনি জিতেছেন: ' + prize.label + '। কুপন কোড পেতে WhatsApp-এ যোগাযোগ করুন।';
-      whatsapp.href = 'https://wa.me/8801707483913?text=' + encodeURIComponent(message);
-      whatsapp.classList.remove('hidden');
-    }, 4400);
+      const {error:claimError}=await supabaseClient.from('lucky_spin_entries').insert({user_id:session.user.id});
+      if(claimError) {
+        if(claimError.code==="23505" || /duplicate|unique/i.test(claimError.message||"")) {
+          spinConsumed=true;
+          result.textContent='এই অ্যাকাউন্ট থেকে ইতিমধ্যে Spin করা হয়েছে। প্রতিটি অ্যাকাউন্টে একবারই সুযোগ।';
+          return;
+        }
+        throw claimError;
+      }
+      spinConsumed=true;
+      result.textContent = 'চাকা ঘুরছে... শুভকামনা!';
+      const prizeIndex = Math.floor(Math.random() * prizes.length);
+      const prize = prizes[prizeIndex];
+      const jitter = (Math.random() - .5) * 34;
+      const target = 360 * 6 + (360 - prize.angle + jitter);
+      rotation += target;
+      wheel.style.transform = 'rotate(' + rotation + 'deg)';
+      window.setTimeout(() => {
+        spinning = false;
+        spinBtn.disabled = true;
+        if (prize.amount === null) {
+          result.textContent = '😄 এবার হয়নি! আপনার Spin সুযোগটি ব্যবহার হয়েছে।';
+          return;
+        }
+        const message = 'আসসালামু আলাইকুম, আমি প্রিয় মুহূর্তে ' + prize.label + ' পেয়েছি। কুপনটি গ্রহণ করতে চাই।';
+        result.textContent = '🎉 অভিনন্দন! আপনি জিতেছেন: ' + prize.label + '। কুপন কোড পেতে WhatsApp-এ যোগাযোগ করুন।';
+        whatsapp.href = 'https://wa.me/8801707483913?text=' + encodeURIComponent(message);
+        whatsapp.classList.remove('hidden');
+      }, 4400);
+    } catch(error) {
+      console.error("Lucky Spin failed:",error);
+      result.textContent='Spin করা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।';
+      spinBtn.disabled=false;
+      spinning=false;
+    }
   });
 })();
 </script>
