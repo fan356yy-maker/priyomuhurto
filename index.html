@@ -76,8 +76,13 @@
   </script>
 
   <style>
-    /* Priyo Muhurto Lucky Wheel — standalone promotion section */
-    .pm-lucky-section{margin:1.5rem auto;max-width:1180px;padding:1.25rem;background:linear-gradient(135deg,#100d09,#251b10 55%,#100d09);border:1px solid rgba(201,166,75,.5);border-radius:22px;color:#fff8e8;box-shadow:0 16px 42px rgba(25,18,7,.14)}
+    /* Compact Lucky Wheel shortcut above the AI assistant */
+    .pm-lucky-section{display:none;position:fixed;z-index:90;left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,calc(100vw - 24px));max-height:88dvh;overflow:auto;margin:0;padding:1rem;background:linear-gradient(135deg,#100d09,#251b10 55%,#100d09);border:1px solid rgba(201,166,75,.65);border-radius:20px;color:#fff8e8;box-shadow:0 20px 70px rgba(0,0,0,.45)}
+    .pm-lucky-section.pm-lucky-open{display:block}
+    .pm-lucky-overlay{display:none;position:fixed;inset:0;z-index:89;background:rgba(0,0,0,.58);backdrop-filter:blur(3px)}
+    .pm-lucky-overlay.pm-lucky-open{display:block}
+    .pm-lucky-shortcut{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#f7df9a,#b88a2d);color:#241807;border:2px solid #fff0c2;box-shadow:0 4px 14px #0005;font-size:17px;transition:transform .2s}
+    .pm-lucky-shortcut:hover{transform:scale(1.08)}
     .pm-lucky-wheel{width:min(78vw,310px);aspect-ratio:1;border-radius:50%;position:relative;margin:1rem auto;background:conic-gradient(#d4af37 0deg 72deg,#211a11 72deg 144deg,#d4af37 144deg 216deg,#211a11 216deg 288deg,#d4af37 288deg 360deg);border:8px solid #f0d58b;box-shadow:0 0 0 5px #5d461b,0 12px 28px #0008;transition:transform 4.2s cubic-bezier(.12,.72,.12,1);overflow:hidden}
     .pm-lucky-wheel:after{content:"";position:absolute;inset:12px;border:1px solid #f8e8b5;border-radius:50%;pointer-events:none}
     .pm-lucky-wheel-label{position:absolute;left:50%;top:50%;width:50%;height:2rem;margin-top:-1rem;transform-origin:0 50%;display:flex;align-items:center;padding-left:1.35rem;font-size:clamp(.68rem,2.5vw,.85rem);font-weight:800;color:#21170a;white-space:nowrap}
@@ -1098,6 +1103,7 @@ footer > div:last-child { background:rgba(0,0,0,.18); color:#b9aa8e !important; 
   <!-- Floating Bottom-Right WhatsApp & Scroll-To-Top -->
   <div class="fixed right-3 bottom-20 md:bottom-6 z-30 flex flex-col items-center gap-2.5">
 
+    <button type="button" class="pm-lucky-shortcut" onclick="pmLuckyToggle()" title="Lucky Wheel" aria-label="Lucky Wheel খুলুন">🎁</button>
     <button id="pmAiLauncher" type="button" onclick="pmAiToggle()" class="pm-ai-launcher rounded-full shadow-lg flex items-center justify-center transition-transform hover:scale-110" title="বাংলা AI Shopping Assistant" aria-label="AI Shopping Assistant">
       <img src="data:image/webp;base64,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" alt="হেডফোন পরা AI সাপোর্ট সহকারী" />
     </button>
@@ -1535,7 +1541,8 @@ footer > div:last-child { background:rgba(0,0,0,.18); color:#b9aa8e !important; 
   </main>
 
 
-  <!-- ==================== LUCKY WHEEL ==================== -->
+  <!-- ==================== LUCKY WHEEL POPUP ==================== -->
+  <div id="pmLuckyOverlay" class="pm-lucky-overlay" onclick="pmLuckyToggle(false)"></div>
   <section id="pmLuckySection" class="pm-lucky-section text-center">
     <span class="text-xs font-extrabold tracking-[.2em] uppercase text-[#e6cf88]">A Little Surprise For You</span>
     <h2 class="text-2xl sm:text-3xl font-extrabold mt-2 text-[#fff4d5]">🎁 Lucky Spin – ঘুরিয়ে জিতে নিন!</h2>
@@ -3373,6 +3380,15 @@ footer > div:last-child { background:rgba(0,0,0,.18); color:#b9aa8e !important; 
 </script>
 
 <script>
+window.pmLuckyToggle = function(force) {
+  const panel=document.getElementById("pmLuckySection");
+  const overlay=document.getElementById("pmLuckyOverlay");
+  if(!panel||!overlay)return;
+  const open=typeof force==="boolean"?force:!panel.classList.contains("pm-lucky-open");
+  panel.classList.toggle("pm-lucky-open",open);
+  overlay.classList.toggle("pm-lucky-open",open);
+};
+
 (() => {
   const wheel = document.getElementById('pmLuckyWheel');
   const spinBtn = document.getElementById('pmLuckySpinBtn');
