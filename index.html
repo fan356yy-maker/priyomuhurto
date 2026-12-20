@@ -3108,12 +3108,20 @@ footer > div:last-child { background:rgba(0,0,0,.18); color:#b9aa8e !important; 
             document.getElementById('customerAuthSubtitle').textContent = 'আপনার ফোনে পাঠানো ৬ সংখ্যার OTP কোডটি লিখুন';
             button.textContent = 'Verify OTP';
             showCustomerAuth('আপনার নম্বরে SMS OTP পাঠানো হয়েছে। কোডটি লিখে Verify করুন।');
-          } else {
+          } else if (emailMode) {
+            // With Supabase Confirm Email disabled, signUp should normally return a session.
+            // Fall back to password sign-in in case the SDK response has no session.
+            const { data: loginData, error: loginError } = await supabaseClient.auth.signInWithPassword({
+              email: normalizedIdentifier.toLowerCase(),
+              password
+            });
+            if (loginError) {
+              throw new Error('অ্যাকাউন্ট তৈরি হয়েছে, কিন্তু Login সম্পন্ন হয়নি। Supabase-এর Confirm Email OFF আছে কি না যাচাই করুন, তারপর একই Gmail ও Password দিয়ে Login করুন।');
+            }
             document.getElementById('customerPassword').value = '';
-            toggleCustomerAuthMode();
-            showCustomerAuth('অ্যাকাউন্ট তৈরি হয়েছে। আপনার ইমেইলে confirmation link পাঠানো হয়েছে—ইমেইল verify করে Login করুন।');
-          }
-        } else {
+            showCustomerDashboard(loginData.user);
+            showCustomerAuth();
+          } else {
           if (emailMode) {
             ({ data, error } = await supabaseClient.auth.signInWithPassword({ email: normalizedIdentifier.toLowerCase(), password }));
           } else {
