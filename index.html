@@ -3060,37 +3060,50 @@ footer > div:last-child { background:rgba(0,0,0,.18); color:#b9aa8e !important; 
       const password = document.getElementById('customerPassword').value;
       const fullName = document.getElementById('customerFullName').value.trim();
       const signup = customerAuthMode === 'signup';
-      const otpMode = !!pendingCustomerPhone;
-      const normalizedIdentifier = identifier.trim();
-      const emailMode = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedIdentifier);
+      const otpMode = Boolean(pendingCustomerPhone);
+      const emailMode = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(identifier);
       const phone = emailMode ? null : normalizeCustomerPhone(identifier);
+
       if (!otpMode && !emailMode && !phone) {
-        showCustomerAuth('সঠিক ইমেইল অথবা বাংলাদেশের ১১ সংখ্যার মোবাইল নম্বর দিন।', true);
+        showCustomerAuth('সঠিক Gmail অথবা বাংলাদেশের ১১ সংখ্যার মোবাইল নম্বর দিন।', true);
         return;
       }
+      if (signup && !otpMode && !fullName) {
+        showCustomerAuth('আপনার নাম লিখুন।', true);
+        return;
+      }
+      if (!otpMode && password.length < 6) {
+        showCustomerAuth('পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।', true);
+        return;
+      }
+
       button.disabled = true;
       button.textContent = otpMode ? 'Verifying…' : (signup ? 'Creating account…' : 'Signing in…');
       try {
         let data, error;
         if (otpMode) {
+          const token = document.getElementById('customerOtp').value.trim();
+          if (!token) throw new Error('SMS-এ পাওয়া OTP কোডটি লিখুন।');
           ({ data, error } = await supabaseClient.auth.verifyOtp({
-            phone: pendingCustomerPhone,
-            token: document.getElementById('customerOtp').value.trim(),
-            type: 'sms'
+            phone: pendingCustomerPhone, token, type: 'sms'
           }));
           if (error) throw error;
           pendingCustomerPhone = null;
           document.getElementById('customerPassword').value = '';
           showCustomerDashboard(data.user);
         } else if (signup) {
-          const options = { data: { full_name: fullName } };
+          const options = { data: { full_name: fullName }, emailRedirectTo: window.location.origin };
           if (emailMode) {
-            options.emailRedirectTo = window.location.origin;
-            ({ data, error } = await supabaseClient.auth.signUp({ email: normalizedIdentifier.toLowerCase(), password, options }));
+            ({ data, error } = await supabaseClient.auth.signUp({
+              email: identifier.toLowerCase(), password, options
+            }));
           } else {
-            ({ data, error } = await supabaseClient.auth.signUp({ phone, password, options }));
+            ({ data, error } = await supabaseClient.auth.signUp({
+              phone, password, options: { data: { full_name: fullName } }
+            }));
           }
           if (error) throw error;
+
           if (data.session?.user) {
             document.getElementById('customerPassword').value = '';
             showCustomerDashboard(data.session.user);
@@ -3106,18 +3119,18 @@ footer > div:last-child { background:rgba(0,0,0,.18); color:#b9aa8e !important; 
             document.getElementById('customerAuthSwitch').classList.add('hidden');
             document.getElementById('customerAuthTitle').textContent = 'Verify Your Phone';
             document.getElementById('customerAuthSubtitle').textContent = 'আপনার ফোনে পাঠানো ৬ সংখ্যার OTP কোডটি লিখুন';
-            button.textContent = 'Verify OTP';
             showCustomerAuth('আপনার নম্বরে SMS OTP পাঠানো হয়েছে। কোডটি লিখে Verify করুন।');
-          } else if (emailMode) {
-            // No session means Supabase is still requiring email confirmation.
-            // Do not attempt password login: Supabase rejects unconfirmed users.
+          } else {
             document.getElementById('customerPassword').value = '';
-            showCustomerAuth('অ্যাকাউন্ট তৈরি হয়েছে, কিন্তু Supabase এখনো Gmail confirmation চাইছে। Supabase Dashboard → Authentication → Providers → Email থেকে Confirm Email OFF করে Save করুন। এরপর নতুন করে Registration করুন।', true);
-          } else {
+            showCustomerAuth('অ্যাকাউন্ট তৈরি হয়েছে। Gmail confirmation চালু থাকলে ইমেইল verify করুন; Confirm Email বন্ধ থাকলে নতুন করে Login করুন।');
+          }
+        } else {
           if (emailMode) {
-            ({ data, error } = await supabaseClient.auth.signInWithPassword({ email: normalizedIdentifier.toLowerCase(), password }));
+            ({ data, error } = await supabaseClient.auth.signInWithPassword({
+              email: identifier.toLowerCase(), password
+            }));
           } else {
-            ({ data, error } = await supabaseClient.auth.signInWithPassword({ phone, password }));
+            ({ data, error } = await supabaseClient.auth.signInWithPassword({ phone, password });
           }
           if (error) throw error;
           document.getElementById('customerPassword').value = '';
@@ -3125,10 +3138,14 @@ footer > div:last-child { background:rgba(0,0,0,.18); color:#b9aa8e !important; 
           else showCustomerDashboard(data.user);
         }
       } catch (error) {
-        showCustomerAuth(error.message || 'Authentication ব্যর্থ হয়েছে।', true);
+        console.error('Customer authentication failed:', error);
+        const message = error?.message || 'Authentication ব্যর্থ হয়েছে। আবার চেষ্টা করুন।';
+        showCustomerAuth(message, true);
       } finally {
         button.disabled = false;
-        if (!pendingCustomerPhone) button.textContent = customerAuthMode === 'signup' ? 'Create Account' : 'Sign In';
+        if (!pendingCustomerPhone) {
+          button.textContent = customerAuthMode === 'signup' ? 'Create Account' : 'Sign In';
+        }
       }
     }
 
