@@ -2206,7 +2206,11 @@ footer > div:last-child { background:rgba(0,0,0,.18); color:#b9aa8e !important; 
         const endpoint = SUPABASE_URL + '/rest/v1/products?select=id,title,category,price,old_price,image_url,description,stock,is_active,created_at&is_active=eq.true&order=created_at.desc';
         const response = await fetch(endpoint, {
           method: 'GET',
-          headers: { apikey: SUPABASE_PUBLISHABLE_KEY, Authorization: 'Bearer ' + SUPABASE_PUBLISHABLE_KEY }
+          // A publishable key identifies the app; it is not a JWT.
+          // Do not send it as Authorization: Bearer. With no user JWT,
+          // PostgREST evaluates the request under the anon role and RLS.
+          headers: { apikey: SUPABASE_PUBLISHABLE_KEY },
+          cache: 'no-store'
         });
         if (!response.ok) throw new Error('Products API HTTP ' + response.status + ': ' + (await response.text()).slice(0, 240));
         const data = await response.json();
