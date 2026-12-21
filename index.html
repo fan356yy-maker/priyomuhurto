@@ -1949,7 +1949,7 @@ footer > div:last-child { background:rgba(0,0,0,.18); color:#b9aa8e !important; 
     const WHATSAPP_NUMBER = "8801707483913";
     const SUPABASE_URL = "https://nsgaejlsjnpjqneksatt.supabase.co";
     const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_G90x4StKSUW7Vm0Dn05aBw_9ysuXrQH";
-    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+    const supabaseClient = window.supabase?.createClient ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY) : null;
 
     // Products are loaded only from Supabase; no demo products are bundled.
     let PRODUCTS = [];
@@ -2199,8 +2199,29 @@ footer > div:last-child { background:rgba(0,0,0,.18); color:#b9aa8e !important; 
 
     async function loadStoreProducts() {
       let lastError = null;
-      // Try the Supabase client first, then the public REST endpoint as a fallback.
+
+      // Load the public catalog directly from PostgREST first. This keeps the
+      // storefront working even if the Supabase JavaScript CDN fails to load.
       try {
+        const endpoint = SUPABASE_URL + '/rest/v1/products?select=id,title,category,price,old_price,image_url,description,stock,is_active,created_at&is_active=eq.true&order=created_at.desc';
+        const response = await fetch(endpoint, {
+          method: 'GET',
+          headers: { apikey: SUPABASE_PUBLISHABLE_KEY, Authorization: 'Bearer ' + SUPABASE_PUBLISHABLE_KEY }
+        });
+        if (!response.ok) throw new Error('Products API HTTP ' + response.status + ': ' + (await response.text()).slice(0, 240));
+        const data = await response.json();
+        if (!Array.isArray(data)) throw new Error('Products API returned an invalid response');
+        PRODUCTS = data.map(mapDatabaseProduct);
+        window.__PM_PRODUCT_LOAD_ERROR = null;
+        return PRODUCTS;
+      } catch (error) {
+        lastError = error;
+        console.error('Public REST product query failed:', error);
+      }
+
+      // SDK fallback for environments where direct REST requests are restricted.
+      try {
+        if (!supabaseClient) throw new Error('Supabase JavaScript library did not load');
         const { data, error } = await supabaseClient.from('products')
           .select('id,title,category,price,old_price,image_url,description,stock,is_active,created_at')
           .eq('is_active', true).order('created_at', { ascending: false });
@@ -2208,25 +2229,9 @@ footer > div:last-child { background:rgba(0,0,0,.18); color:#b9aa8e !important; 
         PRODUCTS = (data || []).map(mapDatabaseProduct);
         window.__PM_PRODUCT_LOAD_ERROR = null;
         return PRODUCTS;
-      } catch (error) {
-        lastError = error;
-        console.error('Supabase client product query failed:', error);
-      }
-
-      try {
-        const endpoint = SUPABASE_URL + '/rest/v1/products?select=id,title,category,price,old_price,image_url,description,stock,is_active&is_active=eq.true&order=created_at.desc';
-        const response = await fetch(endpoint, {
-          method: 'GET',
-          headers: { apikey: SUPABASE_PUBLISHABLE_KEY, Authorization: 'Bearer ' + SUPABASE_PUBLISHABLE_KEY }
-        });
-        if (!response.ok) throw new Error('Products API HTTP ' + response.status + ': ' + (await response.text()).slice(0, 240));
-        const data = await response.json();
-        PRODUCTS = (Array.isArray(data) ? data : []).map(mapDatabaseProduct);
-        window.__PM_PRODUCT_LOAD_ERROR = null;
-        return PRODUCTS;
       } catch (fallbackError) {
-        console.error('Public REST product fallback failed:', fallbackError);
-        window.__PM_PRODUCT_LOAD_ERROR = fallbackError.message || lastError?.message || 'Unknown product loading error';
+        console.error('Supabase SDK product fallback failed:', fallbackError);
+        window.__PM_PRODUCT_LOAD_ERROR = lastError?.message || fallbackError.message || 'Unknown product loading error';
         PRODUCTS = [];
         return PRODUCTS;
       }
