@@ -2198,17 +2198,37 @@ footer > div:last-child { background:rgba(0,0,0,.18); color:#b9aa8e !important; 
     }
 
     async function loadStoreProducts() {
+      let lastError = null;
+      // Try the Supabase client first, then the public REST endpoint as a fallback.
       try {
         const { data, error } = await supabaseClient.from('products')
-          .select('id,title,category,price,old_price,image_url,description,stock,is_active')
+          .select('id,title,category,price,old_price,image_url,description,stock,is_active,created_at')
           .eq('is_active', true).order('created_at', { ascending: false });
         if (error) throw error;
-        const databaseProducts = (data || []).map(mapDatabaseProduct);
-        PRODUCTS = databaseProducts;
+        PRODUCTS = (data || []).map(mapDatabaseProduct);
+        window.__PM_PRODUCT_LOAD_ERROR = null;
+        return PRODUCTS;
       } catch (error) {
-        console.error('Could not load database products:', error);
-        // Do not fall back to sample products when the database cannot be reached.
+        lastError = error;
+        console.error('Supabase client product query failed:', error);
+      }
+
+      try {
+        const endpoint = SUPABASE_URL + '/rest/v1/products?select=id,title,category,price,old_price,image_url,description,stock,is_active&is_active=eq.true&order=created_at.desc';
+        const response = await fetch(endpoint, {
+          method: 'GET',
+          headers: { apikey: SUPABASE_PUBLISHABLE_KEY, Authorization: 'Bearer ' + SUPABASE_PUBLISHABLE_KEY }
+        });
+        if (!response.ok) throw new Error('Products API HTTP ' + response.status + ': ' + (await response.text()).slice(0, 240));
+        const data = await response.json();
+        PRODUCTS = (Array.isArray(data) ? data : []).map(mapDatabaseProduct);
+        window.__PM_PRODUCT_LOAD_ERROR = null;
+        return PRODUCTS;
+      } catch (fallbackError) {
+        console.error('Public REST product fallback failed:', fallbackError);
+        window.__PM_PRODUCT_LOAD_ERROR = fallbackError.message || lastError?.message || 'Unknown product loading error';
         PRODUCTS = [];
+        return PRODUCTS;
       }
     }
 
@@ -3354,6 +3374,15 @@ footer > div:last-child { background:rgba(0,0,0,.18); color:#b9aa8e !important; 
     window.addEventListener('DOMContentLoaded', async () => {
       await loadStoreProducts();
       renderAllGrids();
+      if (!PRODUCTS.length && window.__PM_PRODUCT_LOAD_ERROR) {
+        const emptyState = document.getElementById('emptyCatalogState');
+        if (emptyState) {
+          emptyState.classList.remove('hidden');
+          emptyState.innerHTML = '<div class="max-w-xl mx-auto text-center"><p class="font-extrabold text-rose-700">পণ্য লোড করা যাচ্ছে না</p><p class="text-xs text-stone-500 mt-2">ডাটাবেজ সংযোগে সমস্যা হয়েছে। অনুগ্রহ করে কিছুক্ষণ পর Refresh করুন।</p><p class="text-[10px] text-stone-400 mt-2" id="productLoadDiagnostic"></p></div>';
+          const diagnostic = document.getElementById('productLoadDiagnostic');
+          if (diagnostic) diagnostic.textContent = window.__PM_PRODUCT_LOAD_ERROR;
+        }
+      }
       updateAllBadges();
       updateThanaOptions();
       resolveImgbbLinks();
