@@ -1562,7 +1562,7 @@ footer > div:last-child { background:rgba(0,0,0,.18); color:#b9aa8e !important; 
     <button id="pmLuckySpinBtn" type="button" class="pm-lucky-btn mt-3">চাকা ঘোরান</button>
     <div id="pmLuckyResult" class="pm-lucky-result max-w-md mx-auto mt-4 text-sm text-[#fff4d5]" aria-live="polite">আপনার ভাগ্য পরীক্ষা করতে Spin করুন!</div>
     <a id="pmLuckyWhatsapp" class="hidden inline-flex items-center justify-center gap-2 mt-3 rounded-full border border-[#e6cf88] px-5 py-2.5 text-sm font-bold text-[#f7e5b0] hover:bg-white/10" target="_blank" rel="noopener noreferrer">
-      <i class="fa-brands fa-whatsapp"></i> WhatsApp-এ কুপন গ্রহণ করুন
+      <i class="fa-brands fa-whatsapp"></i> কুপনটি ক্লেইম করতে WhatsApp-এ ক্লিক করুন
     </a>
     <p class="text-[11px] text-[#c8b995] mt-3">কুপন কোড WhatsApp-এ যোগাযোগের পর প্রদান করা হবে।</p>
   </section>
@@ -3579,8 +3579,9 @@ window.pmLuckyToggle = async function(force) {
           result.textContent = '😄 এবার হয়নি! আপনার Spin সুযোগটি ব্যবহার হয়েছে।';
           return;
         }
-        const message = 'আসসালামু আলাইকুম, আমি প্রিয় মুহূর্তে ' + prize.label + ' পেয়েছি। কুপনটি গ্রহণ করতে চাই।';
-        result.textContent = '🎉 অভিনন্দন! আপনি জিতেছেন: ' + prize.label + '। কুপন কোড পেতে WhatsApp-এ যোগাযোগ করুন।';
+        const prizeText = prize.amount === 0 ? 'ফ্রি ডেলিভারি কুপন' : '৳' + prize.amount + ' টাকার কুপন';
+        const message = 'আসসালামু আলাইকুম, আমি Priyo Muhurto Lucky Spin থেকে ' + prizeText + ' জিতেছি। অনুগ্রহ করে আমার কুপনটি প্রদান করবেন।';
+        result.textContent = '🎉 অভিনন্দন! আপনি ' + prizeText + ' পেয়েছেন। কুপনটি ক্লেইম করতে নিচের WhatsApp বাটনে ক্লিক করুন। আমাদের ইনবক্সে মেসেজ চলে যাবে।';
         whatsapp.href = 'https://wa.me/8801707483913?text=' + encodeURIComponent(message);
         whatsapp.classList.remove('hidden');
       }, 4400);
