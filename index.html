@@ -3208,7 +3208,7 @@ footer > div:last-child { background:rgba(0,0,0,.18); color:#b9aa8e !important; 
               email: identifier.toLowerCase(), password
             }));
           } else {
-            ({ data, error } = await supabaseClient.auth.signInWithPassword({ phone, password });
+            ({ data, error } = await supabaseClient.auth.signInWithPassword({ phone, password }));
           }
           if (error) throw error;
           document.getElementById('customerPassword').value = '';
