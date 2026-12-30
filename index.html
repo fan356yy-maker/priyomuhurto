@@ -3523,11 +3523,12 @@ window.pmLuckyToggle = async function(force) {
   const whatsapp = document.getElementById('pmLuckyWhatsapp');
   if (!wheel || !spinBtn || !result || !whatsapp) return;
   const prizes = [
-    { label: '১০ টাকার কুপন', amount: 10, angle: 36 },
-    { label: '২০ টাকার কুপন', amount: 20, angle: 108 },
-    { label: '৫০ টাকার কুপন', amount: 50, angle: 180 },
-    { label: 'ফ্রি ডেলিভারি', amount: 0, angle: 252 },
-    { label: 'আবার চেষ্টা করুন', amount: null, angle: 324 }
+    // Angles match the five visible wheel sectors in the same order as their labels.
+    { label: '১০ টাকার কুপন', amount: 10, angle: 324 },
+    { label: '২০ টাকার কুপন', amount: 20, angle: 36 },
+    { label: '৫০ টাকার কুপন', amount: 50, angle: 108 },
+    { label: 'ফ্রি ডেলিভারি', amount: 0, angle: 180 },
+    { label: 'আবার চেষ্টা করুন', amount: null, angle: 252 }
   ];
   let spinning = false;
   let rotation = 0;
@@ -3571,8 +3572,8 @@ window.pmLuckyToggle = async function(force) {
       result.textContent = 'চাকা ঘুরছে... শুভকামনা!';
       const prizeIndex = Math.floor(Math.random() * prizes.length);
       const prize = prizes[prizeIndex];
-      const jitter = (Math.random() - .5) * 34;
-      const target = 360 * 6 + (360 - prize.angle + jitter);
+      // Stop at the exact center of the selected prize sector so the pointer and result agree.
+      const target = 360 * 6 + (360 - prize.angle);
       rotation += target;
       wheel.style.transform = 'rotate(' + rotation + 'deg)';
       window.setTimeout(() => {
