@@ -3253,7 +3253,11 @@ footer > div:last-child { background:rgba(0,0,0,.18); color:#b9aa8e !important; 
         showCustomerAuth(message, true);
       } finally {
         button.disabled = false;
-        if (!pendingCustomerPhone && !pendingCustomerEmail) {
+        if (pendingCustomerEmail) {
+          button.textContent = 'Verify Email';
+        } else if (pendingCustomerPhone) {
+          button.textContent = 'Verify Phone';
+        } else {
           button.textContent = customerAuthMode === 'signup' ? 'Create Account' : 'Sign In';
         }
       }
